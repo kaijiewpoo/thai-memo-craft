@@ -34,6 +34,7 @@ export const CLASSIFICATIONS = ["ลับ", "ลับมาก", "ลับท
 export const DOC_TYPES = [
   { value: "internal", label: "หนังสือภายใน" },
   { value: "note", label: "บันทึก (แบบย่อ)" },
+  { value: "note-plain", label: "บันทึก (ไม่ใช้กระดาษบันทึกข้อความ)" },
   { value: "external", label: "หนังสือภายนอก" },
   { value: "external-mod", label: "หนังสือภายนอกที่ใช้ภายใน กห." },
   { value: "seal", label: "หนังสือประทับตรา" },

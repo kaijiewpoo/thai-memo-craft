@@ -1,4 +1,5 @@
 import PocketBase, { type RecordModel } from "pocketbase";
+import { parseMemo } from "@/lib/memoDraft";
 
 /** ตอนพัฒนาใช้ PocketBase ที่พอร์ต 8090 ตอนใช้งานจริงหน้าเว็บมาจากเครื่องเดียวกับ PocketBase */
 export const pb = new PocketBase(import.meta.env.DEV ? "http://127.0.0.1:8090" : window.location.origin);
@@ -121,7 +122,7 @@ type Dept = RecordModel & { name: string; short: string };
 export type Incoming = RecordModel & {
   year: number; no: number; refNo: string; docDate: string; fromText: string; toText: string; subject: string; urgency: string;
   files: string[]; status: IncomingStatus; order: string; dueDate: string; departments: string[]; orderedAt: string;
-  history: HistoryItem[] | null; created: string;
+  history: HistoryItem[] | null; created: string; document: string;
   expand?: { departments?: Dept[]; orderBy?: OrgUser };
 };
 export type Assignment = RecordModel & {
@@ -141,3 +142,15 @@ export const waitingIncoming = async (u: OrgUser): Promise<Incoming[]> => {
 };
 
 export const isOverdue = (inc: Pick<Incoming, "dueDate" | "status">) => !!inc.dueDate && inc.status === "in_progress" && new Date(inc.dueDate).getTime() < Date.now() - 24 * 3600 * 1000;
+
+// ---------- ระยะที่ ๓ ----------
+export type Template = RecordModel & { name: string; memo: unknown; department: string; createdBy: string; expand?: { createdBy?: OrgUser; department?: Department } };
+
+/** ต้นแบบหนังสือ: ล้างค่าที่เป็นของหนังสือฉบับเดิม (เลขที่ วันที่ ผู้ร่าง ผู้ตรวจ) */
+export const memoFromTemplate = (memo: unknown) => {
+  const m = parseMemo(memo);
+  return { ...m, referenceNumber: "", date: undefined, drafterTitle: "", checkers: "" };
+};
+
+/** จำนวนวันนับจากวันที่ระบุ */
+export const daysSince = (iso: string) => Math.floor((Date.now() - new Date(iso).getTime()) / (24 * 3600 * 1000));

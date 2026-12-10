@@ -136,6 +136,7 @@ const IncomingPage = ({ user }: { user: OrgUser }) => {
           {rows.map(([k, v]) => <div key={k} className="contents"><dt className="text-gray-600">{k}</dt><dd>{v}</dd></div>)}
           <dt className="text-gray-600">ไฟล์</dt>
           <dd>{inc.files.length ? inc.files.map(f => <a key={f} href={pb.files.getURL(inc, f, { token: fileToken })} target="_blank" rel="noreferrer" className="mr-3 text-blue-800 underline">{f.replace(/_[a-z0-9]{10}(\.\w+)$/i, "$1")}</a>) : <span className="text-gray-500">ไม่มี</span>}</dd>
+          {inc.document && <><dt className="text-gray-600">หนังสือต้นฉบับ</dt><dd><Link to={`/doc/${inc.document}`} className="text-blue-800 underline">เปิดหนังสือ (หนังสือภายใน)</Link></dd></>}
           {inc.order && <><dt className="text-gray-600">การสั่งการ</dt><dd>{inc.order}<span className="ml-2 text-[12pt] text-gray-500">{displayName(inc.expand?.orderBy)}{inc.orderedAt && ` · ${fmtTime(inc.orderedAt)}`}</span></dd></>}
           {inc.dueDate && <><dt className="text-gray-600">กำหนดเสร็จ</dt><dd>{formatMemoDate(new Date(inc.dueDate))}</dd></>}
         </dl>

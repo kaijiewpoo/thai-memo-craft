@@ -5,7 +5,7 @@ import { useToast } from "@/hooks/use-toast";
 import { parseMemo, sameMemoJson, type Memo } from "@/lib/memoDraft";
 import ThaiMemoForm from "@/pages/Index";
 import { StatusBadge } from "@/org/InboxPage";
-import { ACTION_LABELS, availableActions, canEdit, displayName, errorText, pb, type OrgDoc, type OrgUser } from "@/org/pb";
+import { ACTION_LABELS, availableActions, canEdit, displayName, errorText, pb, type Department, type OrgDoc, type OrgUser } from "@/org/pb";
 
 const fmtTime = (iso: string) => new Date(iso).toLocaleString("th-TH", { dateStyle: "short", timeStyle: "short" });
 
@@ -18,6 +18,9 @@ const DocPage = ({ user }: { user: OrgUser }) => {
   const [saveState, setSaveState] = useState<"saved" | "saving" | "error">("saved");
   const [busy, setBusy] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
+  const [depts, setDepts] = useState<Department[]>([]);
+  const [toDepts, setToDepts] = useState<string[]>([]);
+  const [linkedIncoming, setLinkedIncoming] = useState<string | null>(null);
   const lastSaved = useRef("");
   const timer = useRef<number>();
   const pending = useRef<Memo | null>(null);
@@ -33,6 +36,12 @@ const DocPage = ({ user }: { user: OrgUser }) => {
     }
   }, [id, navigate, toast]);
   useEffect(() => { load(); }, [load]);
+  useEffect(() => { pb.collection("departments").getFullList<Department>({ sort: "sort" }).then(setDepts).catch(() => {}); }, []);
+  // หนังสือภายในที่ส่งถึงแผนกแล้ว
+  useEffect(() => {
+    if (doc?.status !== "issued") return;
+    pb.collection("incoming").getList(1, 1, { filter: `document = "${doc.id}"`, fields: "id" }).then(r => setLinkedIncoming(r.items[0]?.id ?? null)).catch(() => {});
+  }, [doc?.id, doc?.status]);
 
   const editable = !!doc && canEdit(user, doc);
 
@@ -72,13 +81,28 @@ const DocPage = ({ user }: { user: OrgUser }) => {
     setBusy(true);
     try {
       await flush();
-      await pb.send(`/api/org/documents/${doc!.id}/action`, { method: "POST", body: { action, note } });
+      await pb.send(`/api/org/documents/${doc!.id}/action`, { method: "POST", body: { action, note, toDepartments: action === "issue" ? toDepts : [] } });
       toast({ title: ACTION_LABELS[action] + "แล้ว" });
       await load();
     } catch (err) {
       toast({ title: "ทำรายการไม่สำเร็จ", description: errorText(err), variant: "destructive" });
     } finally {
       setBusy(false);
+    }
+  };
+
+  const saveTemplate = async () => {
+    if (!doc) return;
+    await flush();
+    const memo = pending.current ?? parseMemo(JSON.parse(lastSaved.current || "null") ?? doc.memo);
+    const name = window.prompt("ชื่อต้นแบบ", memo.subject || "")?.trim();
+    if (!name) return;
+    const shared = window.confirm("ให้ทุกแผนกใช้ต้นแบบนี้ได้?\n(ตกลง = ทุกแผนก, ยกเลิก = เฉพาะแผนกของฉัน)");
+    try {
+      await pb.collection("templates").create({ name, memo, department: shared ? "" : user.department, createdBy: user.id });
+      toast({ title: "บันทึกต้นแบบแล้ว", description: name });
+    } catch (err) {
+      toast({ title: "บันทึกต้นแบบไม่สำเร็จ", description: errorText(err), variant: "destructive" });
     }
   };
 
@@ -104,7 +128,16 @@ const DocPage = ({ user }: { user: OrgUser }) => {
       {doc.refNo && <p>ที่ {doc.refNo}</p>}
       {doc.status === "returned" && lastReturn && <p className="rounded bg-red-50 p-1 leading-tight text-red-800">ส่งกลับโดย {lastReturn.name}: {lastReturn.note}</p>}
       <p className="text-[12pt] text-gray-600">{editable ? saveState === "saving" ? "กำลังบันทึก..." : saveState === "error" ? "บันทึกไม่สำเร็จ" : "บันทึกอัตโนมัติแล้ว" : "อ่านอย่างเดียว"}</p>
+      {actions.includes("issue") && <fieldset data-to-depts className="rounded border p-1 text-[11pt] leading-tight">
+          <legend className="px-1 text-[12pt]">ส่งถึงแผนกภายในด้วย (ถ้ามี)</legend>
+          {depts.filter(d => d.id !== doc.department).map(d => <label key={d.id} className="flex items-start gap-1">
+              <input type="checkbox" className="mt-1" checked={toDepts.includes(d.id)} onChange={e => setToDepts(p => e.target.checked ? [...p, d.id] : p.filter(x => x !== d.id))} />
+              {d.short || d.name}
+            </label>)}
+        </fieldset>}
       {actions.map(a => <Button key={a} disabled={busy} onClick={() => act(a)} variant={a === "return" ? "outline" : "default"} className={a === "return" ? "w-full border-red-400 text-red-700" : "w-full bg-[#4b2a85] hover:bg-[#3b1f6b]"}>{ACTION_LABELS[a]}</Button>)}
+      {linkedIncoming && <Link to={`/incoming/${linkedIncoming}`} className="block text-blue-800 hover:underline">ติดตามการปฏิบัติของแผนก →</Link>}
+      <Button variant="outline" className="w-full" onClick={saveTemplate}>บันทึกเป็นต้นแบบ</Button>
       {doc.status === "draft" && doc.owner === user.id && <Button variant="ghost" className="w-full text-red-600" onClick={remove}>ลบร่าง</Button>}
       <button type="button" className="text-[12pt] text-blue-800 hover:underline" onClick={() => setShowHistory(v => !v)}>{showHistory ? "ซ่อนประวัติ" : `ประวัติ (${history.length})`}</button>
       {showHistory && <ol className="max-h-48 space-y-1 overflow-y-auto text-[11pt] leading-tight">

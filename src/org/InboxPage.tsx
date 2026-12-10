@@ -7,7 +7,8 @@ import { docTypeLabel } from "@/lib/documents";
 import { emptyMemo, parseMemo } from "@/lib/memoDraft";
 import { formatMemoDate } from "@/lib/thaiDate";
 import { cn } from "@/lib/utils";
-import { displayName, errorText, pb, STATUS_COLORS, STATUS_LABELS, waitingFilter, type OrgDoc, type OrgUser, type Status } from "@/org/pb";
+import { displayName, errorText, memoFromTemplate, pb, STATUS_COLORS, STATUS_LABELS, waitingFilter, type OrgDoc, type OrgUser, type Status, type Template } from "@/org/pb";
+import TemplatesDialog from "@/org/TemplatesDialog";
 
 type Tab = "waiting" | "mine" | "all";
 const TABS: [Tab, string][] = [["waiting", "รอฉันดำเนินการ"], ["mine", "หนังสือที่ฉันร่าง"], ["all", "ทั้งหมดที่ฉันเห็นได้"]];
@@ -22,6 +23,7 @@ const InboxPage = ({ user }: { user: OrgUser }) => {
   const [docs, setDocs] = useState<OrgDoc[] | null>(null);
   const [waitingCount, setWaitingCount] = useState(0);
   const [query, setQuery] = useState("");
+  const [tplOpen, setTplOpen] = useState(false);
 
   const load = useCallback(async () => {
     const filters: Record<Tab, string> = { waiting: waitingFilter(user), mine: `owner = "${user.id}"`, all: "" };
@@ -42,9 +44,10 @@ const InboxPage = ({ user }: { user: OrgUser }) => {
   // มีคนส่งงานมาให้ รายการอัปเดตเอง
   useRealtime(load);
 
-  const createDoc = async () => {
+  const createDoc = async (tpl?: Template) => {
     try {
-      const doc = await pb.collection("documents").create<OrgDoc>({ title: "", memo: emptyMemo, status: "draft", owner: user.id, department: user.department });
+      const memo = tpl ? memoFromTemplate(tpl.memo) : emptyMemo;
+      const doc = await pb.collection("documents").create<OrgDoc>({ title: tpl ? memo.subject : "", memo, status: "draft", owner: user.id, department: user.department });
       navigate(`/doc/${doc.id}`);
     } catch (err) {
       toast({ title: "สร้างหนังสือไม่สำเร็จ", description: errorText(err), variant: "destructive" });
@@ -57,7 +60,8 @@ const InboxPage = ({ user }: { user: OrgUser }) => {
             {label}{key === "waiting" && waitingCount > 0 && <span className="ml-2 rounded-full bg-red-600 px-2 text-[12pt] text-white">{waitingCount}</span>}
           </Button>)}
         <input type="search" aria-label="ค้นหาหนังสือ" value={query} onChange={e => setQuery(e.target.value)} placeholder="ค้นหาเรื่องหรือเลขที่" className="ml-auto rounded border px-3 py-1 text-[14pt] outline-none focus:border-blue-500" />
-        <Button onClick={createDoc} className="bg-blue-700 hover:bg-blue-800">+ ร่างหนังสือใหม่</Button>
+        <Button variant="outline" className="bg-white" onClick={() => setTplOpen(true)}>ร่างจากต้นแบบ</Button>
+        <Button onClick={() => createDoc()} className="bg-blue-700 hover:bg-blue-800">+ ร่างหนังสือใหม่</Button>
       </div>
       {docs === null ? <p className="py-8 text-center text-gray-500">กำลังโหลด...</p> : docs.length === 0 ? <p className="rounded bg-white py-8 text-center text-gray-500">{tab === "waiting" ? "ไม่มีงานค้าง" : "ยังไม่มีหนังสือ"}</p> : <table className="w-full overflow-hidden rounded bg-white text-[14pt] shadow">
           <thead className="bg-gray-50 text-left">
@@ -77,6 +81,7 @@ const InboxPage = ({ user }: { user: OrgUser }) => {
             })}
           </tbody>
         </table>}
+      <TemplatesDialog open={tplOpen} onOpenChange={setTplOpen} user={user} onPick={t => { setTplOpen(false); createDoc(t); }} />
     </div>;
 };
 

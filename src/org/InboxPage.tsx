@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
+import { useRealtime } from "@/org/useRealtime";
 import { docTypeLabel } from "@/lib/documents";
 import { emptyMemo, parseMemo } from "@/lib/memoDraft";
 import { formatMemoDate } from "@/lib/thaiDate";
@@ -39,11 +40,7 @@ const InboxPage = ({ user }: { user: OrgUser }) => {
   }, [tab, query, user, toast]);
   useEffect(() => { load(); }, [load]);
   // มีคนส่งงานมาให้ รายการอัปเดตเอง
-  useEffect(() => {
-    let unsub: (() => void) | undefined;
-    pb.collection("documents").subscribe("*", () => load()).then(fn => { unsub = fn; }).catch(() => {});
-    return () => unsub?.();
-  }, [load]);
+  useRealtime(load);
 
   const createDoc = async () => {
     try {

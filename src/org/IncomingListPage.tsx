@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
+import { useRealtime } from "@/org/useRealtime";
 import { URGENCIES } from "@/lib/memoDraft";
 import { formatMemoDate, toThaiDigits } from "@/lib/thaiDate";
 import { cn } from "@/lib/utils";
@@ -60,7 +61,7 @@ const RegisterIncomingDialog = ({ open, onOpenChange, onDone }: { open: boolean;
 /** รายการหนังสือเข้า */
 const IncomingListPage = ({ user }: { user: OrgUser }) => {
   const { toast } = useToast();
-  const [tab, setTab] = useState<"waiting" | "all">("waiting");
+  const [tab, setTab] = useState<"waiting" | "all">(user.role === "clerk" || user.role === "admin" ? "all" : "waiting");
   const [items, setItems] = useState<Incoming[] | null>(null);
   const [waitingCount, setWaitingCount] = useState(0);
   const [open, setOpen] = useState(false);
@@ -75,11 +76,7 @@ const IncomingListPage = ({ user }: { user: OrgUser }) => {
     }
   }, [tab, user, toast]);
   useEffect(() => { load(); }, [load]);
-  useEffect(() => {
-    let unsub: (() => void) | undefined;
-    pb.collection("incoming").subscribe("*", () => load()).then(fn => { unsub = fn; }).catch(() => {});
-    return () => unsub?.();
-  }, [load]);
+  useRealtime(load);
 
   return <div>
       <div className="mb-3 flex flex-wrap items-center gap-2">

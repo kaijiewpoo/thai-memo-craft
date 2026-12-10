@@ -133,7 +133,8 @@ export type Department = Dept;
 /** งานหนังสือเข้าที่รอผู้ใช้คนนี้ (ผู้บังคับบัญชา: รอสั่งการ, หัวหน้าแผนก: รอรับเรื่อง/ยังไม่รายงาน, เจ้าหน้าที่: งานที่ได้รับมอบ) */
 export const waitingIncoming = async (u: OrgUser): Promise<Incoming[]> => {
   if (u.role === "commander") return pb.collection("incoming").getFullList<Incoming>({ filter: `status = "await_order"`, sort: "-created" });
-  if (u.role === "clerk") return pb.collection("incoming").getFullList<Incoming>({ filter: `status = "await_order"`, sort: "-created" });
+  // สารบรรณกลางลงทะเบียนแล้วไม่มีขั้นต่อของตัวเอง ติดตามได้ที่แท็บ "ทั้งหมด"
+  if (u.role === "clerk" || u.role === "admin") return [];
   const filter = u.role === "head" ? `department = "${u.department}" && status != "done"` : `assignee = "${u.id}" && status = "assigned"`;
   const list = await pb.collection("assignments").getFullList<Assignment>({ filter, expand: "incoming", sort: "-created" });
   return list.map(a => a.expand?.incoming).filter((x): x is Incoming => !!x);

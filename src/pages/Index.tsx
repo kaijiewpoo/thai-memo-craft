@@ -81,7 +81,7 @@ const ThaiMemoForm = () => {
         
         {/* เอกสารเนื้อหาทั้งหมด */}
         <header className="relative mb-4">
-          <img src="/lovable-uploads/d64c17a9-6046-4448-8853-8d2e2b3cd47c.png" alt="ตราครุฑ" className="absolute -top-[0.2cm] -left-[0.2cm] h-[1.5cm] w-auto" />
+          <img src="/garuda.png" alt="ตราครุฑ" className="absolute -top-[0.2cm] -left-[0.2cm] h-[1.5cm] w-auto" />
           <h1 className="text-[25pt] font-bold text-center pt-[0.5cm]">บันทึกข้อความ</h1>
         </header>
 

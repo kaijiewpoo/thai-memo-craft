@@ -1,73 +1,30 @@
-# Welcome to your Lovable project
+# บันทึกข้อความราชการ (thai-memo-craft)
 
-## Project info
+เว็บแอปสำหรับกรอกและพิมพ์ "บันทึกข้อความ" ตามรูปแบบหนังสือราชการไทย
 
-**URL**: https://lovable.dev/projects/359d0380-1ad1-4ea9-a343-a011328d8bd3
+## เทคโนโลยี
 
-## How can I edit this code?
+Vite · React 18 · TypeScript · Tailwind CSS · shadcn/ui
 
-There are several ways of editing your application.
+## เริ่มพัฒนา
 
-**Use Lovable**
-
-Simply visit the [Lovable Project](https://lovable.dev/projects/359d0380-1ad1-4ea9-a343-a011328d8bd3) and start prompting.
-
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
+ต้องมี Node.js 18 ขึ้นไป
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
+npm install
+npm run dev      # เปิดที่ http://localhost:8080
 ```
 
-**Edit a file directly in GitHub**
+## คำสั่งอื่น ๆ
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+```sh
+npm run build    # build สำหรับ production ไปที่ dist/
+npm run preview  # ดูผล build
+npm run lint     # ตรวจโค้ดด้วย ESLint
+```
 
-**Use GitHub Codespaces**
+## โครงสร้าง
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
-
-## What technologies are used for this project?
-
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/359d0380-1ad1-4ea9-a343-a011328d8bd3) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/tips-tricks/custom-domain#step-by-step-guide)
+- `src/pages/Index.tsx` — หน้าหลัก (ฟอร์มและมุมมองพิมพ์)
+- `src/components/ui/` — คอมโพเนนต์ shadcn/ui
+- `src/lib/utils.ts` — ฟังก์ชันช่วย

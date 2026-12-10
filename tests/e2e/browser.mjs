@@ -1,6 +1,7 @@
 /**
  * เครื่องมือทดสอบหน้าเว็บด้วย Chrome/Edge แบบไม่มีหน้าต่าง ผ่าน DevTools protocol (ไม่ต้องติดตั้งแพ็กเกจเพิ่ม)
  * กำหนดเบราว์เซอร์เองได้ด้วย BROWSER=<path>
+ * ต้องใช้ Node 22 ขึ้นไป (มี WebSocket ในตัว)
  */
 import { spawn } from "node:child_process";
 import fs from "node:fs";

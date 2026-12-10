@@ -20,8 +20,9 @@ $app.onServe().bindFunc((e) => {
 });
 
 routerAdd("GET", "/api/org/setup", (e) => {
-  const ip = e.realIP();
-  const local = ip === "127.0.0.1" || ip === "::1";
+  // เครื่องเดียวกัน: 127.x.x.x หรือ ::1 (PocketBase ส่ง IPv6 มาแบบเต็ม เช่น 0000:...:0001)
+  const isLoopback = (ip) => /^127\./.test(ip) || /^(0*:)+0*1$/.test(ip) || /^(0*:)+ffff:(127\.|7f)/i.test(ip);
+  const local = isLoopback(e.realIP());
   const needed = $app.countRecords("users") === 0;
   const out = { needed, local, departments: [], unitName: "" };
   if (needed) {
@@ -35,8 +36,9 @@ routerAdd("GET", "/api/org/setup", (e) => {
 routerAdd("POST", "/api/org/setup", (e) => {
   const THAI = "๐๑๒๓๔๕๖๗๘๙";
   const thai = (s) => String(s).replace(/[0-9]/g, (d) => THAI[Number(d)]);
-  const ip = e.realIP();
-  if (ip !== "127.0.0.1" && ip !== "::1") throw new ForbiddenError("ตั้งค่าครั้งแรกได้เฉพาะที่เครื่องแม่ข่าย (เปิด http://localhost:8090 ที่เครื่องนั้น)");
+  // เครื่องเดียวกัน: 127.x.x.x หรือ ::1 (PocketBase ส่ง IPv6 มาแบบเต็ม เช่น 0000:...:0001)
+  const isLoopback = (ip) => /^127\./.test(ip) || /^(0*:)+0*1$/.test(ip) || /^(0*:)+ffff:(127\.|7f)/i.test(ip);
+  if (!isLoopback(e.realIP())) throw new ForbiddenError("ตั้งค่าครั้งแรกได้เฉพาะที่เครื่องแม่ข่าย (เปิด http://localhost:8090 ที่เครื่องนั้น)");
   const body = e.requestInfo().body || {};
   const email = String(body.email || "").trim();
   const password = String(body.password || "");

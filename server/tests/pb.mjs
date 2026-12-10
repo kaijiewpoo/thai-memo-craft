@@ -13,7 +13,7 @@ export const startPocketBase = async (port) => {
   const url = `http://127.0.0.1:${port}`;
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "saraban-test-"));
   fs.mkdirSync(path.join(serverDir, "pb_public"), { recursive: true });
-  const proc = spawn(bin, ["serve", "--http", `127.0.0.1:${port}`, "--dir", dataDir,
+  const proc = spawn(bin, ["serve", "--http", `[::]:${port}`, "--dir", dataDir,
     "--hooksDir", path.join(serverDir, "pb_hooks"), "--migrationsDir", path.join(serverDir, "pb_migrations"), "--publicDir", path.join(serverDir, "pb_public")], { stdio: ["ignore", "pipe", "pipe"] });
   let log = "";
   proc.stdout.on("data", d => { log += d; });

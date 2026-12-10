@@ -1,11 +1,12 @@
 import * as React from "react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { th } from "date-fns/locale";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import MemoField from "@/components/MemoField";
-import { buddhistYear, formatMemoDate } from "@/lib/thaiDate";
+import { buddhistYear, formatMemoDate, toThaiDigits } from "@/lib/thaiDate";
+import { emptyMemo, loadDraft, memoToThaiDigits, saveDraft, SALUTATIONS } from "@/lib/memoDraft";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useToast } from "@/hooks/use-toast";
 
@@ -13,31 +14,34 @@ const ThaiMemoForm = () => {
   const {
     toast
   } = useToast();
-  const initialData = {
-    department: "",
-    referenceNumber: "",
-    date: undefined as Date | undefined,
-    subject: "",
-    salutation: "",
-    referenceTo: "",
-    attachments: "",
-    reason: "",
-    objective: "",
-    conclusion: "",
-    signerPrefix: "",
-    signerName: "",
-    signerPosition: ""
-  };
-  const [formData, setFormData] = useState(initialData);
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    const {
-      name,
-      value
-    } = e.target;
+  const [draft] = useState(loadDraft);
+  const [formData, setFormData] = useState(draft.memo);
+  const [thaiDigits, setThaiDigits] = useState(draft.thaiDigits);
+  useEffect(() => {
+    saveDraft({ memo: formData, thaiDigits });
+  }, [formData, thaiDigits]);
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+    const el = e.target;
+    const { name } = el;
+    let { value } = el;
+    if (thaiDigits && !(el instanceof HTMLSelectElement)) {
+      const converted = toThaiDigits(value);
+      if (converted !== value) {
+        // เขียนค่าลงช่องเองแล้วคืนตำแหน่งเคอร์เซอร์ ไม่ให้เคอร์เซอร์กระโดดไปท้ายข้อความ
+        const { selectionStart, selectionEnd } = el;
+        el.value = value = converted;
+        el.setSelectionRange(selectionStart, selectionEnd);
+      }
+    }
     setFormData(prev => ({
       ...prev,
       [name]: value
     }));
+  };
+  const handleThaiDigitsChange = (checked: boolean) => {
+    setThaiDigits(checked);
+    if (checked) setFormData(memoToThaiDigits);
   };
   const handleDateChange = (date: Date | undefined) => {
     if (date) {
@@ -47,22 +51,8 @@ const ThaiMemoForm = () => {
       }));
     }
   };
-  const handleGeneratePdf = () => {
-    console.log("Generating PDF with data:", JSON.stringify(formData, null, 2));
-    toast({
-      title: "เตรียมสร้าง PDF",
-      description: "ข้อมูลถูกรวบรวมในคอนโซล และพร้อมส่งไปยังระบบหลังบ้านเพื่อสร้างเป็นไฟล์ PDF"
-    });
-  };
-  const handleSaveData = () => {
-    console.log("Saving data:", JSON.stringify(formData, null, 2));
-    toast({
-      title: "บันทึกข้อมูลสำเร็จ",
-      description: "ข้อมูลถูกบันทึกเรียบร้อยแล้ว (จำลอง)"
-    });
-  };
   const handleClearForm = () => {
-    setFormData(initialData);
+    setFormData(emptyMemo);
     toast({
       title: "ล้างข้อมูล",
       description: "ข้อมูลในฟอร์มทั้งหมดถูกล้างแล้ว"
@@ -102,7 +92,7 @@ const ThaiMemoForm = () => {
                   <Popover>
                     <PopoverTrigger asChild>
                       <button id="date" type="button" className="block w-full text-left">
-                        {formData.date ? formatMemoDate(formData.date) : <span className="italic text-gray-400/80 print:invisible">วัน เดือน ปี</span>}
+                        {formData.date ? formatMemoDate(formData.date, thaiDigits) : <span className="italic text-gray-400/80 print:invisible">วัน เดือน ปี</span>}
                       </button>
                     </PopoverTrigger>
                     <PopoverContent className="w-auto p-0">
@@ -122,7 +112,10 @@ const ThaiMemoForm = () => {
           </div>
 
           <div className="mt-[6pt] flex items-start">
-            <label htmlFor="salutation" className="shrink-0">เรียน</label>
+            <select name="salutationWord" aria-label="คำขึ้นต้น" value={formData.salutationWord} onChange={handleInputChange} className="shrink-0 cursor-pointer bg-transparent outline-none focus:bg-blue-50 print:hidden">
+              {SALUTATIONS.map(({ word, use }) => <option key={word} value={word} title={use}>{word}</option>)}
+            </select>
+            <span className="hidden shrink-0 print:inline">{formData.salutationWord}</span>
             <MemoField id="salutation" name="salutation" value={formData.salutation} onChange={handleInputChange} className="ml-2 flex-1" placeholder="กรอกข้อมูล" />
           </div>
 
@@ -157,6 +150,10 @@ const ThaiMemoForm = () => {
 
       {/* ปุ่มเมนู UI (ไม่แสดงตอนพิมพ์) */}
       <div className="fixed bottom-4 right-4 flex flex-col gap-3 print:hidden">
+        <label className="flex cursor-pointer items-center gap-2 rounded-md bg-white px-3 py-1 shadow">
+          <input type="checkbox" checked={thaiDigits} onChange={e => handleThaiDigitsChange(e.target.checked)} />
+          เลขไทย
+        </label>
         <Button onClick={handleClearForm} variant="destructive">ล้างข้อมูล</Button>
         <Button onClick={handlePrint} className="bg-zinc-600 hover:bg-zinc-700">พิมพ์</Button>
       </div>

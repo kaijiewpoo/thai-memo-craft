@@ -7,7 +7,8 @@ import { toCsv, type RegisterEntry } from "@/lib/registers";
 import { formatMemoDate, toThaiDigits } from "@/lib/thaiDate";
 import { errorText, pb, type OrgUser } from "@/org/pb";
 
-type Entry = RecordModel & { kind: "send" | "receive"; year: number; no: number; refNo: string; docDate: string; fromText: string; toText: string; subject: string; action: string; note: string; document: string; created: string; expand?: { department?: RecordModel & { name: string } } };
+type Kind = "send" | "receive";
+type Entry = RecordModel & { incoming: string; kind: Kind; year: number; no: number; refNo: string; docDate: string; fromText: string; toText: string; subject: string; action: string; note: string; document: string; created: string; expand?: { department?: RecordModel & { name: string } } };
 
 const thisYear = () => new Date().getFullYear() + 543;
 
@@ -16,6 +17,7 @@ const RegisterPage = ({ user }: { user: OrgUser }) => {
   const { toast } = useToast();
   const isClerk = user.role === "clerk";
   const [year, setYear] = useState(thisYear);
+  const [kind, setKind] = useState<Kind>("send");
   const [entries, setEntries] = useState<Entry[]>([]);
   const [settings, setSettings] = useState<RecordModel & { unitPrefix: string; unitName: string } | null>(null);
   const [prefix, setPrefix] = useState("");
@@ -23,7 +25,7 @@ const RegisterPage = ({ user }: { user: OrgUser }) => {
   const load = useCallback(async () => {
     try {
       const [list, s] = await Promise.all([
-        pb.collection("register_entries").getFullList<Entry>({ filter: `kind = "send" && year = ${year}`, sort: "-no", expand: "department" }),
+        pb.collection("register_entries").getFullList<Entry>({ filter: `kind = "${kind}" && year = ${year}`, sort: "-no", expand: "department" }),
         pb.collection("org_settings").getList<RecordModel & { unitPrefix: string; unitName: string }>(1, 1),
       ]);
       setEntries(list);
@@ -33,7 +35,7 @@ const RegisterPage = ({ user }: { user: OrgUser }) => {
     } catch (err) {
       toast({ title: "โหลดทะเบียนไม่สำเร็จ", description: errorText(err), variant: "destructive" });
     }
-  }, [year, toast]);
+  }, [year, kind, toast]);
   useEffect(() => { load(); }, [load]);
 
   const savePrefix = async () => {
@@ -55,15 +57,15 @@ const RegisterPage = ({ user }: { user: OrgUser }) => {
     }
   };
   const download = () => {
-    const rows: RegisterEntry[] = [...entries].reverse().map(e => ({ id: e.id, kind: "send", year: e.year, no: e.no, registeredAt: e.created, refNo: e.refNo, docDate: e.docDate, from: e.fromText, to: e.toText, subject: e.subject, action: e.action, note: e.note }));
-    const url = URL.createObjectURL(new Blob([toCsv(rows, "send")], { type: "text/csv;charset=utf-8" }));
-    Object.assign(document.createElement("a"), { href: url, download: `ทะเบียนหนังสือส่ง-กองการศึกษา-${year}.csv` }).click();
+    const rows: RegisterEntry[] = [...entries].reverse().map(e => ({ id: e.id, kind, year: e.year, no: e.no, registeredAt: e.created, refNo: e.refNo, docDate: e.docDate, from: e.fromText, to: e.toText, subject: e.subject, action: e.action, note: e.note }));
+    const url = URL.createObjectURL(new Blob([toCsv(rows, kind)], { type: "text/csv;charset=utf-8" }));
+    Object.assign(document.createElement("a"), { href: url, download: `ทะเบียนหนังสือ${kind === "send" ? "ส่ง" : "รับ"}-กองการศึกษา-${year}.csv` }).click();
     URL.revokeObjectURL(url);
   };
 
   return <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2 rounded bg-white p-3 shadow">
-        <h1 className="mr-4 text-[20pt] font-bold">ทะเบียนหนังสือส่ง</h1>
+        {(["send", "receive"] as const).map(k => <Button key={k} variant={kind === k ? "default" : "outline"} className={kind === k ? "bg-[#4b2a85] hover:bg-[#3b1f6b]" : "bg-white"} onClick={() => setKind(k)}>ทะเบียนหนังสือ{k === "send" ? "ส่ง" : "รับ"}</Button>)}
         <label>ปี พ.ศ.
           <input type="number" aria-label="ปีทะเบียน" value={year} onChange={e => setYear(Number(e.target.value))} className="ml-2 w-24 rounded border px-2" />
         </label>
@@ -77,7 +79,7 @@ const RegisterPage = ({ user }: { user: OrgUser }) => {
           <span className="text-[12pt] text-gray-500">ใช้ตอนกด "ออกเลขหนังสือ" เลขทะเบียนส่งเรียงต่อกันตลอดปีปฏิทิน</span>
         </div>}
       {!isClerk && <p className="text-[13pt] text-gray-600">{user.role === "commander" ? "แสดงทุกแผนก" : "แสดงเฉพาะหนังสือของแผนกคุณ"}</p>}
-      {entries.length === 0 ? <p className="rounded bg-white py-8 text-center text-gray-500">ยังไม่มีหนังสือส่งในปีนี้</p> : <table className="w-full rounded bg-white text-[13pt] shadow">
+      {entries.length === 0 ? <p className="rounded bg-white py-8 text-center text-gray-500">{kind === "send" ? "ยังไม่มีหนังสือส่งในปีนี้" : user.role === "clerk" || user.role === "commander" ? "ยังไม่มีหนังสือรับในปีนี้" : "ทะเบียนรับดูได้เฉพาะสารบรรณกลางและผู้บังคับบัญชา ดูงานของแผนกได้ที่ \"หนังสือเข้า\""}</p> : <table className="w-full rounded bg-white text-[13pt] shadow">
           <thead className="bg-gray-50 text-left">
             <tr>{["เลขทะเบียน", "วันที่", "ที่", "ลงวันที่", "จาก", "ถึง", "เรื่อง", "การปฏิบัติ", "หมายเหตุ"].map(h => <th key={h} className="border px-1">{h}</th>)}</tr>
           </thead>
@@ -85,7 +87,7 @@ const RegisterPage = ({ user }: { user: OrgUser }) => {
             {entries.map(e => <tr key={e.id} data-register-no={e.no}>
                 <td className="border px-1 text-center">{toThaiDigits(String(e.no))}</td>
                 <td className="whitespace-nowrap border px-1">{formatMemoDate(new Date(e.created))}</td>
-                <td className="whitespace-nowrap border px-1">{e.document ? <Link to={`/doc/${e.document}`} className="text-blue-800 hover:underline">{e.refNo}</Link> : e.refNo}</td>
+                <td className="whitespace-nowrap border px-1">{e.incoming ? <Link to={`/incoming/${e.incoming}`} className="text-blue-800 hover:underline">{e.refNo || "ดู"}</Link> : e.document ? <Link to={`/doc/${e.document}`} className="text-blue-800 hover:underline">{e.refNo}</Link> : e.refNo}</td>
                 <td className="whitespace-nowrap border px-1">{e.docDate}</td>
                 <td className="border px-1">{e.fromText}</td>
                 <td className="border px-1">{e.toText}</td>

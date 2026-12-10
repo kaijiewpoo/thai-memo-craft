@@ -18,5 +18,5 @@ echo หน้าผู้ดูแลระบบ: http://localhost:8090/_/
 echo ปิดหน้าต่างนี้ = ปิดระบบ
 rem เปิดเว็บที่เครื่องนี้ให้หลังระบบพร้อม (ครั้งแรกจะเป็นหน้าตั้งค่าเริ่มต้น)
 if /i not "%~1"=="/nobrowser" start "" /min cmd /c "timeout /t 3 >nul & start http://localhost:8090"
-pocketbase.exe serve --http 0.0.0.0:8090
+"%~dp0pocketbase.exe" serve --http 0.0.0.0:8090
 pause

@@ -1,0 +1,7 @@
+TH Sarabun New
+Copyright (c) 2010-2011 Software Industry Promotion Agency (SIPA).
+Created by Suppakit Chalermlarp.
+
+Free software, distributed under the GNU General Public License version 2 or later,
+as stated in the font files' license metadata.
+https://www.gnu.org/licenses/old-licenses/gpl-2.0.html

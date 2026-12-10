@@ -9,7 +9,8 @@ export const toThaiDigits = (value: string | number) =>
 export const buddhistYear = (date: Date) => date.getFullYear() + 543;
 
 /** รูปแบบวันที่ในหนังสือภายใน เช่น ๑๐ ธ.ค. ๖๙ */
-export const formatMemoDate = (date: Date) => {
+export const formatMemoDate = (date: Date, thaiDigits = true) => {
   const year = String(buddhistYear(date) % 100).padStart(2, "0");
-  return toThaiDigits(`${date.getDate()} ${SHORT_MONTHS[date.getMonth()]} ${year}`);
+  const text = `${date.getDate()} ${SHORT_MONTHS[date.getMonth()]} ${year}`;
+  return thaiDigits ? toThaiDigits(text) : text;
 };

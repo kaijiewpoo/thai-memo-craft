@@ -98,7 +98,7 @@ const DocPage = ({ user }: { user: OrgUser }) => {
   const lastReturn = [...history].reverse().find(h => h.action === "return");
 
   const panel = <div data-org-panel className="w-64 space-y-2 rounded-md bg-white p-3 text-[13pt] shadow">
-      <Link to="/" className="text-blue-800 hover:underline">← กล่องงาน</Link>
+      <Link to="/" className="text-blue-800 hover:underline">← หนังสือออก</Link>
       <div><StatusBadge status={doc.status} /></div>
       <p className="leading-tight">ผู้ร่าง: {displayName(doc.expand?.owner)}<br /><span className="text-gray-500">{doc.expand?.department?.name}</span></p>
       {doc.refNo && <p>ที่ {doc.refNo}</p>}

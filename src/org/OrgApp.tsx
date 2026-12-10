@@ -7,13 +7,16 @@ import LoginPage from "@/org/LoginPage";
 import InboxPage from "@/org/InboxPage";
 import DocPage from "@/org/DocPage";
 import RegisterPage from "@/org/RegisterPage";
+import IncomingListPage from "@/org/IncomingListPage";
+import IncomingPage from "@/org/IncomingPage";
 
 const NavBar = ({ user }: { user: OrgUser }) => {
   const { pathname } = useLocation();
   const link = (to: string, label: string) => <Link to={to} className={cn("rounded px-3 py-1 hover:bg-white/15", pathname === to && "bg-white/20")}>{label}</Link>;
   return <header className="flex flex-wrap items-center gap-2 bg-[#4b2a85] px-4 py-2 text-[15pt] text-white">
       <span className="mr-4 font-bold">ระบบงานสารบรรณ กองการศึกษา</span>
-      {link("/", "กล่องงาน")}
+      {link("/", "หนังสือออก")}
+      {link("/incoming", "หนังสือเข้า")}
       {link("/register", "ทะเบียนกลาง")}
       <span className="ml-auto text-[13pt]">{displayName(user)} · {ROLE_LABELS[user.role] ?? user.role}</span>
       <Button size="sm" variant="secondary" onClick={() => pb.authStore.clear()}>ออกจากระบบ</Button>
@@ -37,6 +40,8 @@ const OrgApp = () => {
   return <BrowserRouter>
       <Routes>
         <Route path="/" element={<Shell user={user}><InboxPage user={user} /></Shell>} />
+        <Route path="/incoming" element={<Shell user={user}><IncomingListPage user={user} /></Shell>} />
+        <Route path="/incoming/:id" element={<Shell user={user}><IncomingPage user={user} /></Shell>} />
         <Route path="/register" element={<Shell user={user}><RegisterPage user={user} /></Shell>} />
         <Route path="/doc/:id" element={<DocPage user={user} />} />
         <Route path="*" element={<Navigate to="/" replace />} />

@@ -89,3 +89,55 @@ export const errorText = (err: unknown) => {
   const e = err as { response?: { message?: string }; message?: string };
   return e?.response?.message || e?.message || "เกิดข้อผิดพลาด";
 };
+
+// ---------- หนังสือเข้า (ระยะที่ ๒) ----------
+export type IncomingStatus = "await_order" | "in_progress" | "done" | "noted";
+export const INCOMING_LABELS: Record<IncomingStatus, string> = {
+  await_order: "รอผู้บังคับบัญชาสั่งการ",
+  in_progress: "กำลังปฏิบัติ",
+  done: "ปฏิบัติเสร็จแล้ว",
+  noted: "ทราบ (ไม่ต้องปฏิบัติ)",
+};
+export const INCOMING_COLORS: Record<IncomingStatus, string> = {
+  await_order: "bg-blue-100 text-blue-900",
+  in_progress: "bg-amber-100 text-amber-900",
+  done: "bg-green-100 text-green-900",
+  noted: "bg-gray-200 text-gray-800",
+};
+export type AssignmentStatus = "pending" | "assigned" | "done";
+export const ASSIGNMENT_LABELS: Record<AssignmentStatus, string> = {
+  pending: "รอหัวหน้าแผนกรับเรื่อง",
+  assigned: "มอบหมายแล้ว",
+  done: "รายงานผลแล้ว",
+};
+export const INCOMING_ACTION_LABELS: Record<string, string> = {
+  register: "ลงทะเบียนรับ",
+  order: "สั่งการ",
+  note: "ทราบ",
+  assign: "มอบหมาย",
+  report: "รายงานผล",
+};
+type Dept = RecordModel & { name: string; short: string };
+export type Incoming = RecordModel & {
+  year: number; no: number; refNo: string; docDate: string; fromText: string; toText: string; subject: string; urgency: string;
+  files: string[]; status: IncomingStatus; order: string; dueDate: string; departments: string[]; orderedAt: string;
+  history: HistoryItem[] | null; created: string;
+  expand?: { departments?: Dept[]; orderBy?: OrgUser };
+};
+export type Assignment = RecordModel & {
+  incoming: string; department: string; assignee: string; status: AssignmentStatus; result: string; doneAt: string;
+  expand?: { department?: Dept; assignee?: OrgUser; doneBy?: OrgUser; incoming?: Incoming };
+};
+export type Department = Dept;
+
+/** งานหนังสือเข้าที่รอผู้ใช้คนนี้ (ผู้บังคับบัญชา: รอสั่งการ, หัวหน้าแผนก: รอรับเรื่อง/ยังไม่รายงาน, เจ้าหน้าที่: งานที่ได้รับมอบ) */
+export const waitingIncoming = async (u: OrgUser): Promise<Incoming[]> => {
+  if (u.role === "commander") return pb.collection("incoming").getFullList<Incoming>({ filter: `status = "await_order"`, sort: "-created" });
+  // สารบรรณกลางลงทะเบียนแล้วไม่มีขั้นต่อของตัวเอง ติดตามได้ที่แท็บ "ทั้งหมด"
+  if (u.role === "clerk" || u.role === "admin") return [];
+  const filter = u.role === "head" ? `department = "${u.department}" && status != "done"` : `assignee = "${u.id}" && status = "assigned"`;
+  const list = await pb.collection("assignments").getFullList<Assignment>({ filter, expand: "incoming", sort: "-created" });
+  return list.map(a => a.expand?.incoming).filter((x): x is Incoming => !!x);
+};
+
+export const isOverdue = (inc: Pick<Incoming, "dueDate" | "status">) => !!inc.dueDate && inc.status === "in_progress" && new Date(inc.dueDate).getTime() < Date.now() - 24 * 3600 * 1000;

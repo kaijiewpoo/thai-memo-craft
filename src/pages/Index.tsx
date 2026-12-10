@@ -125,6 +125,14 @@ const ThaiMemoForm = () => {
     seal: "ส่วนราชการเจ้าของเรื่อง\nโทร. ...\nโทร.ทบ. ...\nโทรสาร ...",
   };
   const digits = (text: string) => thaiDigits ? toThaiDigits(text) : text;
+  const isDuplicate = formData.duplicateCopy === "1";
+  // สำเนาคู่ฉบับ: ผู้ร่าง ผู้พิมพ์/ทาน และผู้ตรวจ ลงลายมือชื่อและวันที่ ขอบล่างด้านขวา เดือนปีตามวันที่หนังสือ
+  const reviewMonth = formData.date ? formatMemoDate(formData.date, thaiDigits).replace(/^\S+\s+/, "") : "";
+  const reviewRows: [string, string][] = [
+    ["ร่าง", formData.drafterTitle || "ผู้ร่าง"],
+    ["พิมพ์/ทาน", formData.typistTitle || "ผู้พิมพ์/ทาน"],
+    ...formData.checkers.split("\n").map(t => t.trim()).filter(Boolean).map(t => ["ตรวจ", t] as [string, string]),
+  ];
   // "สั่ง ณ วันที่" / "ประกาศ ณ วันที่" เว้นช่องไฟ ๔ ๔ ๑๒ ๔ ๑ (ผนวก ก อนุผนวก ๕)
   const decreeDateLine = (word: string) => {
     const d = formData.date;
@@ -166,6 +174,9 @@ const ThaiMemoForm = () => {
             <style>{classificationPageCss(formData.classification)}</style>
             {["top-[0.2cm]", "bottom-[0.6cm]"].map(pos => <p key={pos} className={cn("pointer-events-none absolute inset-x-0 text-center text-[32pt] font-bold leading-none text-[#e00] print:hidden", pos)}>{formData.classification}</p>)}
           </>}
+
+        {/* สำเนาคู่ฉบับ: มียติภังค์หน้าหลัง เว้นวรรค ๑ เคาะ อยู่ใต้ชั้นความลับ เหนือชั้นความเร็ว */}
+        {isDuplicate && <p className="mb-[6pt] text-center">- สำเนาคู่ฉบับ -</p>}
 
         {bigGaruda ? <header className="relative flex h-[3cm] justify-center">
             {/* ครุฑสูง ๓ กว้าง ๒.๗ ซม. กึ่งกลาง */}
@@ -380,6 +391,18 @@ const ThaiMemoForm = () => {
 
           {/* ส่วนราชการเจ้าของเรื่อง โทร. โทรสาร อีเมล มุมล่างซ้าย */}
           {(bigGaruda || isNews) && <MemoField name="contact" aria-label="ส่วนราชการเจ้าของเรื่องและการติดต่อ" value={formData.contact} onChange={handleInputChange} className="mt-[1.35em] w-1/2 break-inside-avoid" placeholder={contactPlaceholder[formData.docType] ?? "ส่วนราชการเจ้าของเรื่อง"} />}
+          {isDuplicate && <div className="ml-auto mt-[1.35em] w-fit break-inside-avoid">
+              {/* บนจอ: กรอกคำกำกับของผู้ร่าง ผู้พิมพ์/ทาน และผู้ตรวจ */}
+              <div className="w-[9cm] rounded border border-dashed border-gray-400 p-2 text-[13pt] print:hidden">
+                <p className="text-gray-600">ผู้ลงชื่อกำกับสำเนาคู่ฉบับ (ขอบล่างขวา)</p>
+                <div className="flex gap-2"><span className="w-20 shrink-0">ร่าง</span><MemoField name="drafterTitle" aria-label="ผู้ร่าง" value={formData.drafterTitle} onChange={handleInputChange} className="flex-1" placeholder="ผู้ร่าง" /></div>
+                <div className="flex gap-2"><span className="w-20 shrink-0">พิมพ์/ทาน</span><MemoField name="typistTitle" aria-label="ผู้พิมพ์/ทาน" value={formData.typistTitle} onChange={handleInputChange} className="flex-1" placeholder="เสมียน" /></div>
+                <div className="flex gap-2"><span className="w-20 shrink-0">ตรวจ</span><MemoField name="checkers" aria-label="ผู้ตรวจ" value={formData.checkers} onChange={handleInputChange} className="flex-1" placeholder={"ผอ.กอง ฯ\nจก. ฯ\n(บรรทัดละคน ตามลำดับชั้น)"} /></div>
+              </div>
+              <div className="hidden print:block">
+                {reviewRows.map(([role, title], i) => <p key={i} className="whitespace-nowrap">{"..................."}{role}{"..........."}{reviewMonth} ({title})</p>)}
+              </div>
+            </div>}
         </main>
       </div>
 
@@ -398,6 +421,10 @@ const ThaiMemoForm = () => {
           {URGENCIES.map(u => <option key={u} value={u}>{u}</option>)}
         </select>
         {formData.urgency === "ด่วนภายใน" && <input name="urgencyDeadline" aria-label="ด่วนภายในวันเวลา" value={formData.urgencyDeadline} onChange={handleInputChange} placeholder="วัน เวลา เช่น ๑๕ ธ.ค. ๖๙ ๑๐.๐๐ น." className="w-56 rounded-md bg-white px-3 py-1 shadow outline-none" />}
+        <label className="flex cursor-pointer items-center gap-2 rounded-md bg-white px-3 py-1 shadow">
+          <input type="checkbox" checked={isDuplicate} onChange={e => setFormData(prev => ({ ...prev, duplicateCopy: e.target.checked ? "1" : "" }))} />
+          สำเนาคู่ฉบับ
+        </label>
         <label className="flex cursor-pointer items-center gap-2 rounded-md bg-white px-3 py-1 shadow">
           <input type="checkbox" checked={thaiDigits} onChange={e => handleThaiDigitsChange(e.target.checked)} />
           เลขไทย

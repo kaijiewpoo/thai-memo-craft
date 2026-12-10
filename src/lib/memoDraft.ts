@@ -8,6 +8,22 @@ export const SALUTATIONS = [
   { word: "ถึง", use: "ถึงตำแหน่ง บุคคล หรือหน่วยที่ต่ำกว่า" },
 ];
 
+/** คำขึ้นต้นในหนังสือภายนอก (ผนวก จ) */
+export const EXTERNAL_SALUTATIONS = [
+  { word: "เรียน", use: "บุคคลทั่วไปและผู้ดำรงตำแหน่งทั่วไป" },
+  { word: "กราบเรียน", use: "ประธานองคมนตรี นายกรัฐมนตรี ประธานรัฐสภา ประธานศาล ฯลฯ ตามผนวก จ" },
+  { word: "นมัสการ", use: "พระภิกษุทั่วไป" },
+];
+
+/** คำลงท้าย ค่าว่างคือไม่มีคำลงท้าย (ผู้บังคับบัญชาถึงผู้ใต้บังคับบัญชาในหนังสือภายนอกที่ใช้ภายใน กห.) */
+export const CLOSINGS = [
+  { value: "ขอแสดงความนับถือ", label: "ขอแสดงความนับถือ" },
+  { value: "ขอแสดงความนับถืออย่างยิ่ง", label: "ขอแสดงความนับถืออย่างยิ่ง" },
+  { value: "ขอนมัสการด้วยความเคารพ", label: "ขอนมัสการด้วยความเคารพ" },
+  { value: "ควรมิควรแล้วแต่จะกรุณา", label: "ควรมิควรแล้วแต่จะกรุณา" },
+  { value: "", label: "ไม่มีคำลงท้าย" },
+];
+
 /** ชั้นความเร็ว (ระเบียบ ทบ. ข้อ ๑๗) */
 export const URGENCIES = ["ด่วน", "ด่วนมาก", "ด่วนที่สุด", "ด่วนภายใน"];
 
@@ -18,7 +34,11 @@ export const CLASSIFICATIONS = ["ลับ", "ลับมาก", "ลับท
 export const DOC_TYPES = [
   { value: "internal", label: "หนังสือภายใน" },
   { value: "note", label: "บันทึก (แบบย่อ)" },
+  { value: "external", label: "หนังสือภายนอก" },
+  { value: "external-mod", label: "หนังสือภายนอกที่ใช้ภายใน กห." },
 ];
+
+export const isExternalType = (docType: string) => docType === "external" || docType === "external-mod";
 
 /** การลงชื่อแทน (ระเบียบ ทบ. ผนวก ฉ ข้อ ๔–๖) ค่าว่างคือลงชื่อเอง */
 export const SIGN_MODES = [
@@ -36,6 +56,8 @@ export const emptyMemo = {
   /** วันเวลาที่ต้องถึงผู้รับ เมื่อเลือก "ด่วนภายใน" */
   urgencyDeadline: "",
   department: "",
+  /** หนังสือภายนอก: ส่วนราชการเจ้าของหนังสือและที่ตั้ง หลายบรรทัด */
+  ownerAddress: "",
   referenceNumber: "",
   date: undefined as Date | undefined,
   subject: "",
@@ -46,12 +68,15 @@ export const emptyMemo = {
   reason: "",
   objective: "",
   conclusion: "",
+  closingWord: "ขอแสดงความนับถือ",
   signerPrefix: "",
   signerName: "",
   signerPosition: "",
   signMode: "",
   /** ตำแหน่งที่ลงชื่อแทน */
   principalPosition: "",
+  /** หนังสือภายนอก: ส่วนราชการเจ้าของเรื่อง โทร. โทรสาร อีเมล ท้ายหนังสือ */
+  contact: "",
 };
 
 export type Memo = typeof emptyMemo;

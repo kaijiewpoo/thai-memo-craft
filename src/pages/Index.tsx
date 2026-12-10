@@ -7,8 +7,8 @@ import { Calendar } from "@/components/ui/calendar";
 import MemoField from "@/components/MemoField";
 import MemoList from "@/components/MemoList";
 import { classificationPageCss } from "@/lib/classificationPage";
-import { buddhistYear, formatMemoDate, toThaiDigits } from "@/lib/thaiDate";
-import { emptyMemo, loadDraft, memoToThaiDigits, saveDraft, CLASSIFICATIONS, DOC_TYPES, SALUTATIONS, SIGN_MODES, URGENCIES } from "@/lib/memoDraft";
+import { buddhistYear, formatFullDate, formatMemoDate, toThaiDigits } from "@/lib/thaiDate";
+import { emptyMemo, loadDraft, memoToThaiDigits, saveDraft, isExternalType, CLASSIFICATIONS, CLOSINGS, DOC_TYPES, EXTERNAL_SALUTATIONS, SALUTATIONS, SIGN_MODES, URGENCIES } from "@/lib/memoDraft";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useToast } from "@/hooks/use-toast";
 
@@ -38,10 +38,15 @@ const ThaiMemoForm = () => {
     const el = e.target;
     const { name } = el;
     const value = el instanceof HTMLSelectElement ? el.value : readValue(el);
-    setFormData(prev => ({
-      ...prev,
-      [name]: value
-    }));
+    setFormData(prev => {
+      const next = { ...prev, [name]: value };
+      // เปลี่ยนแบบเอกสารแล้วคำขึ้นต้นเดิมใช้ไม่ได้ ให้กลับเป็น "เรียน"
+      if (name === "docType") {
+        const words = isExternalType(value) ? EXTERNAL_SALUTATIONS : SALUTATIONS;
+        if (!words.some(w => w.word === prev.salutationWord)) next.salutationWord = "เรียน";
+      }
+      return next;
+    });
   };
   const listProps = (key: "referenceTo" | "attachments") => ({
     items: formData[key],
@@ -80,10 +85,14 @@ const ThaiMemoForm = () => {
   const isOrder = formData.signMode === "รับคำสั่ง";
   const isActing = formData.signMode !== "" && !isOrder;
   const isNote = formData.docType === "note";
+  const isExternal = isExternalType(formData.docType);
+  // หนังสือภายนอกใช้เดือนเต็ม ปี ๔ หลัก ส่วนหนังสือภายในและภายนอกที่ใช้ภายใน กห. ใช้เดือนย่อ
+  const formatDate = formData.docType === "external" ? formatFullDate : formatMemoDate;
+  const salutations = isExternal ? EXTERNAL_SALUTATIONS : SALUTATIONS;
   const datePicker = <Popover>
       <PopoverTrigger asChild>
         <button id="date" type="button" aria-label="วันที่" className={cn("block w-full", isNote ? "text-center" : "text-left")}>
-          {formData.date ? formatMemoDate(formData.date, thaiDigits) : <span className="italic text-gray-400/80 print:invisible">วัน เดือน ปี</span>}
+          {formData.date ? formatDate(formData.date, thaiDigits) : <span className="italic text-gray-400/80 print:invisible">วัน เดือน ปี</span>}
         </button>
       </PopoverTrigger>
       <PopoverContent className="w-auto p-0 print:hidden">
@@ -103,16 +112,40 @@ const ThaiMemoForm = () => {
             {["top-[0.2cm]", "bottom-[0.6cm]"].map(pos => <p key={pos} className={cn("pointer-events-none absolute inset-x-0 text-center text-[32pt] font-bold leading-none text-[#e00] print:hidden", pos)}>{formData.classification}</p>)}
           </>}
 
-        <header className="relative flex h-[1.5cm] items-end justify-center">
-          <img src="/garuda.png" alt="ตราครุฑ" className="absolute left-0 top-0 h-[1.5cm] w-[1.38cm] object-contain" />
-          {/* ชั้นความเร็ว: ตัวแดง หนา 32 pt ด้านบนถัดจากครุฑ */}
-          {formData.urgency && <p className="absolute left-[1.8cm] top-0 text-[32pt] font-bold leading-none text-[#e00] [print-color-adjust:exact]">{formData.urgency}</p>}
+        {isExternal ? <header className="relative flex h-[3cm] justify-center">
+            {/* ครุฑสูง ๓ กว้าง ๒.๗ ซม. กึ่งกลาง */}
+            <img src="/garuda.png" alt="ตราครุฑ" className="h-[3cm] w-[2.7cm] object-contain" />
+          {/* ชั้นความเร็ว: ตัวแดง หนา 32 pt */}
+          {formData.urgency && <p className={cn("absolute text-[32pt] font-bold leading-none text-[#e00] [print-color-adjust:exact]", isExternal ? "bottom-0 left-0" : "left-[1.8cm] top-0")}>{formData.urgency}</p>}
           {/* ด่วนภายใน: ระบุวันเวลาที่ต้องถึงผู้รับ มุมขวาบน */}
           {formData.urgency === "ด่วนภายใน" && formData.urgencyDeadline && <p className="absolute right-0 top-0 whitespace-nowrap text-[18pt] font-bold leading-tight text-[#e00] [print-color-adjust:exact]">{formData.urgencyDeadline}</p>}
-          <h1 className="text-[29pt] font-bold leading-none">บันทึกข้อความ</h1>
-        </header>
+          </header> : <header className="relative flex h-[1.5cm] items-end justify-center">
+            <img src="/garuda.png" alt="ตราครุฑ" className="absolute left-0 top-0 h-[1.5cm] w-[1.38cm] object-contain" />
+          {/* ชั้นความเร็ว: ตัวแดง หนา 32 pt */}
+          {formData.urgency && <p className={cn("absolute text-[32pt] font-bold leading-none text-[#e00] [print-color-adjust:exact]", isExternal ? "bottom-0 left-0" : "left-[1.8cm] top-0")}>{formData.urgency}</p>}
+          {/* ด่วนภายใน: ระบุวันเวลาที่ต้องถึงผู้รับ มุมขวาบน */}
+          {formData.urgency === "ด่วนภายใน" && formData.urgencyDeadline && <p className="absolute right-0 top-0 whitespace-nowrap text-[18pt] font-bold leading-tight text-[#e00] [print-color-adjust:exact]">{formData.urgencyDeadline}</p>}
+            <h1 className="text-[29pt] font-bold leading-none">บันทึกข้อความ</h1>
+          </header>}
 
         <main>
+          {isExternal ? <>
+          {/* หนังสือภายนอก: ที่ อยู่ซ้าย ส่วนราชการเจ้าของหนังสือและที่ตั้งอยู่ขวา วันที่อยู่ใต้ที่ตั้ง */}
+          <div className="mt-[6pt] grid grid-cols-[1fr_7cm] gap-x-4">
+            <div className="flex items-start">
+              <label htmlFor="referenceNumber" className="shrink-0">ที่</label>
+              <MemoField id="referenceNumber" name="referenceNumber" value={formData.referenceNumber} onChange={handleInputChange} className="ml-2 flex-1" placeholder="กห ..../...." />
+            </div>
+            <MemoField name="ownerAddress" aria-label="ส่วนราชการเจ้าของหนังสือและที่ตั้ง" value={formData.ownerAddress} onChange={handleInputChange} placeholder={"ส่วนราชการเจ้าของหนังสือ\nที่ตั้ง"} />
+            <div className="col-start-2 mt-[6pt]">{datePicker}</div>
+          </div>
+
+          <div className="mt-[6pt] flex items-start">
+            <label htmlFor="subject" className="shrink-0">เรื่อง</label>
+            <MemoField id="subject" name="subject" value={formData.subject} onChange={handleInputChange} className="ml-2 flex-1" placeholder="กรอกข้อมูล" />
+          </div>
+
+            </> : <>
           <div className="mt-[6pt]">
             <div className="flex items-end">
               <label htmlFor="department" className={headLabel}>ส่วนราชการ</label>
@@ -137,9 +170,11 @@ const ThaiMemoForm = () => {
             </div>
           </div>
 
+            </>}
+
           <div className="mt-[6pt] flex items-start">
             <select name="salutationWord" aria-label="คำขึ้นต้น" value={formData.salutationWord} onChange={handleInputChange} className="shrink-0 cursor-pointer bg-transparent outline-none focus:bg-blue-50 print:hidden">
-              {SALUTATIONS.map(({ word, use }) => <option key={word} value={word} title={use}>{word}</option>)}
+              {salutations.map(({ word, use }) => <option key={word} value={word} title={use}>{word}</option>)}
             </select>
             <span className="hidden shrink-0 print:inline">{formData.salutationWord}</span>
             <MemoField id="salutation" name="salutation" value={formData.salutation} onChange={handleInputChange} className="ml-2 flex-1" placeholder="กรอกข้อมูล" />
@@ -155,8 +190,16 @@ const ThaiMemoForm = () => {
           <MemoField indent name="objective" aria-label="ภาคความประสงค์" value={formData.objective} onChange={handleInputChange} className="mt-[6pt]" placeholder="ภาคความประสงค์..." />
           <MemoField indent name="conclusion" aria-label="ภาคสรุป" value={formData.conclusion} onChange={handleInputChange} className="mt-[6pt]" placeholder="ภาคสรุป..." />
 
-          {/* เว้น 4 บรรทัดจากภาคสรุปถึงชื่อในวงเล็บ โดยยศอยู่บรรทัดลายมือชื่อ */}
-          <div className="ml-auto mt-[2.7em] w-1/2 break-inside-avoid text-center">
+          {/* คำลงท้าย: ห่างจากภาคสรุป 12 pt กึ่งกลางกลุ่มลงชื่อ */}
+          {isExternal && <div className="ml-auto mt-[12pt] w-1/2 break-after-avoid text-center">
+              <select name="closingWord" aria-label="คำลงท้าย" value={formData.closingWord} onChange={handleInputChange} className="cursor-pointer bg-transparent text-center outline-none focus:bg-blue-50 print:hidden">
+                {CLOSINGS.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+              </select>
+              <p className="hidden min-h-[1.35em] print:block">{formData.closingWord}</p>
+            </div>}
+
+          {/* เว้น 4 บรรทัดจากภาคสรุป (หรือ 3 บรรทัดจากคำลงท้าย) ถึงบรรทัดลายมือชื่อ โดยยศอยู่บรรทัดลายมือชื่อ */}
+          <div className={cn("ml-auto w-1/2 break-inside-avoid text-center", isExternal ? "mt-[1.6em]" : "mt-[2.7em]")}>
             <select name="signMode" aria-label="รูปแบบการลงชื่อ" value={formData.signMode} onChange={handleInputChange} className="mb-1 max-w-full cursor-pointer rounded border border-gray-300 bg-white text-[13pt] print:hidden">
               {SIGN_MODES.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
             </select>
@@ -181,6 +224,9 @@ const ThaiMemoForm = () => {
               </>}
             {isNote && datePicker}
           </div>
+
+          {/* ส่วนราชการเจ้าของเรื่อง โทร. โทรสาร อีเมล มุมล่างซ้าย */}
+          {isExternal && <MemoField name="contact" aria-label="ส่วนราชการเจ้าของเรื่องและการติดต่อ" value={formData.contact} onChange={handleInputChange} className="mt-[1.35em] w-1/2 break-inside-avoid" placeholder={formData.docType === "external-mod" ? "ส่วนราชการเจ้าของเรื่อง\nโทร. ...\nโทร.ทหาร ..." : "ส่วนราชการเจ้าของเรื่อง\nโทร. ...\nโทรสาร ...\nไปรษณีย์อิเล็กทรอนิกส์ ..."} />}
         </main>
       </div>
 

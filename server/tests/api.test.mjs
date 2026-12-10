@@ -6,29 +6,11 @@
  * ต้องมี server/pocketbase.exe (Windows) หรือ server/pocketbase (Linux) หรือกำหนด PB_BIN
  * เปิด PocketBase ชั่วคราวที่ 127.0.0.1:${PB_TEST_PORT:-8095} โฟลเดอร์ข้อมูลชั่วคราว แล้วลบทิ้งเมื่อจบ
  */
-import { spawn } from "node:child_process";
-import fs from "node:fs";
-import os from "node:os";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { startPocketBase } from "./pb.mjs";
 
-const serverDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const bin = process.env.PB_BIN || ["pocketbase.exe", "pocketbase"].map(f => path.join(serverDir, f)).find(fs.existsSync);
-if (!bin) { console.error("ไม่พบ pocketbase ใน server/ (หรือกำหนด PB_BIN)"); process.exit(2); }
-const port = Number(process.env.PB_TEST_PORT || 8095);
-const B = `http://127.0.0.1:${port}`;
-const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "saraban-test-"));
-fs.mkdirSync(path.join(serverDir, "pb_public"), { recursive: true });
-const pb = spawn(bin, ["serve", "--http", `127.0.0.1:${port}`, "--dir", dataDir,
-  "--hooksDir", path.join(serverDir, "pb_hooks"), "--migrationsDir", path.join(serverDir, "pb_migrations"), "--publicDir", path.join(serverDir, "pb_public")], { stdio: ["ignore", "pipe", "pipe"] });
-let pbLog = "";
-pb.stdout.on("data", d => { pbLog += d; });
-pb.stderr.on("data", d => { pbLog += d; });
-const sleep = (ms) => new Promise(r => setTimeout(r, ms));
-const finish = (code) => {
-  pb.kill();
-  setTimeout(() => { try { fs.rmSync(dataDir, { recursive: true, force: true }); } catch { /* ไฟล์อาจยังถูกเปิดอยู่ */ } process.exit(code); }, 500);
-};
+const server = await startPocketBase(Number(process.env.PB_TEST_PORT || 8095));
+const B = server.url;
+const finish = async (code) => { await server.stop(); process.exit(code); };
 
 let fails = 0, passes = 0;
 let section = "";
@@ -48,11 +30,6 @@ const req = async (method, p, token, body) => {
 const q = (filter) => encodeURIComponent(filter);
 
 try {
-  for (let i = 0; i < 60; i++) {
-    try { if ((await fetch(B + "/api/health")).ok) break; } catch { /* ยังไม่พร้อม */ }
-    await sleep(250);
-  }
-
   // ---------- ตั้งค่าครั้งแรก ----------
   group("ตั้งค่าครั้งแรก");
   let r = await req("GET", "/api/org/setup");
@@ -208,7 +185,7 @@ try {
 } catch (err) {
   fails++;
   console.error("\nเกิดข้อผิดพลาดระหว่างทดสอบ:", err);
-  console.error(pbLog.slice(-2000));
+  console.error(server.log().slice(-2000));
 }
 console.log(`\n${passes} ผ่าน, ${fails} ไม่ผ่าน`);
-finish(fails ? 1 : 0);
+await finish(fails ? 1 : 0);

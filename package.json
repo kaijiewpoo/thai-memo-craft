@@ -11,7 +11,8 @@
     "preview": "vite preview",
     "dev:org": "vite --mode org",
     "build:org": "vite build --mode org",
-    "test:server": "node server/tests/api.test.mjs"
+    "test:server": "node server/tests/api.test.mjs",
+    "test:e2e": "node tests/e2e/personal.e2e.mjs && node tests/e2e/org.e2e.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.0",

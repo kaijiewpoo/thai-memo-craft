@@ -15,7 +15,7 @@ export const formatMemoDate = (date: Date, thaiDigits = true) => {
   return thaiDigits ? toThaiDigits(text) : text;
 };
 
-const FULL_MONTHS = [
+export const FULL_MONTHS = [
   "มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน",
   "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม",
 ];

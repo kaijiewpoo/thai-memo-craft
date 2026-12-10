@@ -1,0 +1,35 @@
+name: CI
+
+# ตรวจทุก pull request: lint, type-check, build ทั้งแบบบุคคลและแบบองค์กร และทดสอบเซิร์ฟเวอร์แบบองค์กร
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PB_VERSION: 0.40.6
+  # pocketbase_0.40.6_linux_amd64.zip จาก checksums.txt ของ release
+  PB_SHA256_LINUX: 0e1f609158ed945f809f8a02ae012aa0427129c66ebb63c1aee76f2c0309373f
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npx tsc --noEmit -p tsconfig.app.json
+      - run: npm run build
+      - run: npm run build:org
+      - name: Download PocketBase (Linux)
+        run: |
+          curl -sSL -o pb.zip "https://github.com/pocketbase/pocketbase/releases/download/v${PB_VERSION}/pocketbase_${PB_VERSION}_linux_amd64.zip"
+          echo "${PB_SHA256_LINUX}  pb.zip" | sha256sum -c -
+          unzip -o pb.zip pocketbase -d server
+      - run: npm run test:server

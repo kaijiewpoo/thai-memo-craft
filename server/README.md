@@ -75,7 +75,11 @@ cd server; .\pocketbase.exe serve --http 127.0.0.1:8090
 npm run dev:org
 # build หน้าเว็บลง server/pb_public
 npm run build:org
+# ทดสอบสิทธิ์และขั้นตอนงานทั้งหมดกับฐานข้อมูลใหม่เปล่า (ใช้ server/pocketbase.exe)
+npm run test:server
 ```
+
+ทุก pull request GitHub จะรัน lint, type-check, build ทั้งสองแบบ และ `test:server` ให้อัตโนมัติ (`.github/workflows/ci.yml`)
 
 - `pb_migrations/` ตาราง สิทธิ์ (API rules) และข้อมูลตั้งต้นแผนกตามผังกองการศึกษา
 - `pb_hooks/workflow.pb.js` ขั้นตอนหนังสือออกและการออกเลข (`POST /api/org/documents/{id}/action`)

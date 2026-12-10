@@ -5,8 +5,9 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import MemoField from "@/components/MemoField";
+import MemoList from "@/components/MemoList";
 import { buddhistYear, formatMemoDate, toThaiDigits } from "@/lib/thaiDate";
-import { emptyMemo, loadDraft, memoToThaiDigits, saveDraft, SALUTATIONS } from "@/lib/memoDraft";
+import { emptyMemo, loadDraft, memoToThaiDigits, saveDraft, SALUTATIONS, SIGN_MODES, URGENCIES } from "@/lib/memoDraft";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useToast } from "@/hooks/use-toast";
 
@@ -21,24 +22,35 @@ const ThaiMemoForm = () => {
     saveDraft({ memo: formData, thaiDigits });
   }, [formData, thaiDigits]);
 
+  /** อ่านค่าจากช่องกรอก และแปลงเป็นเลขไทยถ้าเปิดไว้ */
+  const readValue = (el: HTMLInputElement | HTMLTextAreaElement) => {
+    const converted = thaiDigits ? toThaiDigits(el.value) : el.value;
+    if (converted !== el.value) {
+      // เขียนค่าลงช่องเองแล้วคืนตำแหน่งเคอร์เซอร์ ไม่ให้เคอร์เซอร์กระโดดไปท้ายข้อความ
+      const { selectionStart, selectionEnd } = el;
+      el.value = converted;
+      el.setSelectionRange(selectionStart, selectionEnd);
+    }
+    return converted;
+  };
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const el = e.target;
     const { name } = el;
-    let { value } = el;
-    if (thaiDigits && !(el instanceof HTMLSelectElement)) {
-      const converted = toThaiDigits(value);
-      if (converted !== value) {
-        // เขียนค่าลงช่องเองแล้วคืนตำแหน่งเคอร์เซอร์ ไม่ให้เคอร์เซอร์กระโดดไปท้ายข้อความ
-        const { selectionStart, selectionEnd } = el;
-        el.value = value = converted;
-        el.setSelectionRange(selectionStart, selectionEnd);
-      }
-    }
+    const value = el instanceof HTMLSelectElement ? el.value : readValue(el);
     setFormData(prev => ({
       ...prev,
       [name]: value
     }));
   };
+  const listProps = (key: "referenceTo" | "attachments") => ({
+    items: formData[key],
+    thaiDigits,
+    onItemChange: (index: number, el: HTMLTextAreaElement) => {
+      const value = readValue(el);
+      setFormData(prev => ({ ...prev, [key]: prev[key].map((item, i) => i === index ? value : item) }));
+    },
+    onItemsChange: (items: string[]) => setFormData(prev => ({ ...prev, [key]: items }))
+  });
   const handleThaiDigitsChange = (checked: boolean) => {
     setThaiDigits(checked);
     if (checked) setFormData(memoToThaiDigits);
@@ -64,6 +76,8 @@ const ThaiMemoForm = () => {
   // ขนาดตัวอักษรและระยะตามระเบียบ ทบ. ว่าด้วยงานสารบรรณ พ.ศ. ๒๕๖๓ (ดู docs/army-saraban.md)
   const headLabel = "shrink-0 text-[20pt] font-bold leading-[1.1]";
   const dotted = "flex-1 ml-2 border-b border-dotted border-black";
+  const isOrder = formData.signMode === "รับคำสั่ง";
+  const isActing = formData.signMode !== "" && !isOrder;
 
   return <div className="min-h-screen bg-gray-200 p-8 font-sarabun text-[16pt] leading-[1.35] text-black overflow-x-auto print:min-h-0 print:overflow-visible print:bg-white print:p-0">
       {/* กระดาษ A4: ขอบบน 1.5 ซ้าย 3 ขวา 2 ล่าง 2 ซม. (ตอนพิมพ์ใช้ขอบจาก @page) */}
@@ -71,6 +85,8 @@ const ThaiMemoForm = () => {
 
         <header className="relative flex h-[1.5cm] items-end justify-center">
           <img src="/garuda.png" alt="ตราครุฑ" className="absolute left-0 top-0 h-[1.5cm] w-[1.38cm] object-contain" />
+          {/* ชั้นความเร็ว: ตัวแดง หนา 32 pt ด้านบนถัดจากครุฑ */}
+          {formData.urgency && <p className="absolute left-[1.8cm] top-0 text-[32pt] font-bold leading-none text-[#e00] [print-color-adjust:exact]">{formData.urgency}</p>}
           <h1 className="text-[29pt] font-bold leading-none">บันทึกข้อความ</h1>
         </header>
 
@@ -119,15 +135,8 @@ const ThaiMemoForm = () => {
             <MemoField id="salutation" name="salutation" value={formData.salutation} onChange={handleInputChange} className="ml-2 flex-1" placeholder="กรอกข้อมูล" />
           </div>
 
-          <div className={cn("mt-[6pt] flex items-start", !formData.referenceTo && "print:hidden")}>
-            <label htmlFor="referenceTo" className="shrink-0">อ้างถึง</label>
-            <MemoField id="referenceTo" name="referenceTo" value={formData.referenceTo} onChange={handleInputChange} className="ml-2 flex-1" placeholder="กรอกข้อมูล (ถ้ามี)" />
-          </div>
-
-          <div className={cn("mt-[6pt] flex items-start", !formData.attachments && "print:hidden")}>
-            <label htmlFor="attachments" className="shrink-0">สิ่งที่ส่งมาด้วย</label>
-            <MemoField id="attachments" name="attachments" value={formData.attachments} onChange={handleInputChange} className="ml-2 flex-1" placeholder="กรอกข้อมูล (ถ้ามี)" />
-          </div>
+          <MemoList label="อ้างถึง" {...listProps("referenceTo")} />
+          <MemoList label="สิ่งที่ส่งมาด้วย" {...listProps("attachments")} />
 
           <MemoField indent name="reason" aria-label="ภาคเหตุ" value={formData.reason} onChange={handleInputChange} className="mt-[6pt]" placeholder="ภาคเหตุ..." />
           <MemoField indent name="objective" aria-label="ภาคความประสงค์" value={formData.objective} onChange={handleInputChange} className="mt-[6pt]" placeholder="ภาคความประสงค์..." />
@@ -135,6 +144,13 @@ const ThaiMemoForm = () => {
 
           {/* เว้น 4 บรรทัดจากภาคสรุปถึงชื่อในวงเล็บ โดยยศอยู่บรรทัดลายมือชื่อ */}
           <div className="ml-auto mt-[2.7em] w-1/2 break-inside-avoid text-center">
+            <select name="signMode" aria-label="รูปแบบการลงชื่อ" value={formData.signMode} onChange={handleInputChange} className="mb-1 max-w-full cursor-pointer rounded border border-gray-300 bg-white text-[13pt] print:hidden">
+              {SIGN_MODES.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+            </select>
+            {isOrder && <div className="flex items-baseline justify-center">
+                <span className="shrink-0">รับคำสั่ง</span>
+                <MemoField name="principalPosition" aria-label="ตำแหน่งผู้สั่ง" value={formData.principalPosition} onChange={handleInputChange} className="ml-2 w-1/2 print:w-auto" placeholder="ตำแหน่งผู้สั่ง" />
+              </div>}
             <input name="signerPrefix" aria-label="ยศ" value={formData.signerPrefix} onChange={handleInputChange} placeholder="ยศ" className="block w-24 bg-transparent outline-none placeholder:italic placeholder:text-gray-400/80 focus:bg-blue-50 print:placeholder:text-transparent" />
             <div className="flex items-baseline justify-center print:hidden">
               <span>(</span>
@@ -143,13 +159,23 @@ const ThaiMemoForm = () => {
             </div>
             {/* ตอนพิมพ์ วงเล็บต้องชิดชื่อ */}
             <p className="hidden whitespace-pre-wrap print:block">({formData.signerName})</p>
-            <MemoField name="signerPosition" aria-label="ตำแหน่ง" value={formData.signerPosition} onChange={handleInputChange} className="[&_textarea]:text-center" placeholder="ตำแหน่ง" />
+            <MemoField name="signerPosition" aria-label="ตำแหน่ง" value={formData.signerPosition} onChange={handleInputChange} className={cn("[&_textarea]:text-center", isActing && "print:hidden")} placeholder="ตำแหน่ง" />
+            {isActing && <>
+                <p className="print:hidden">{formData.signMode}</p>
+                {/* ตอนพิมพ์ คำว่ารักษาราชการ/ทำการแทน อยู่บรรทัดเดียวกับตำแหน่งผู้ลงชื่อ */}
+                <p className="hidden print:block">{formData.signerPosition} {formData.signMode}</p>
+                <MemoField name="principalPosition" aria-label="ตำแหน่งที่ลงแทน" value={formData.principalPosition} onChange={handleInputChange} className="[&_textarea]:text-center" placeholder="ตำแหน่งที่ลงแทน" />
+              </>}
           </div>
         </main>
       </div>
 
       {/* ปุ่มเมนู UI (ไม่แสดงตอนพิมพ์) */}
       <div className="fixed bottom-4 right-4 flex flex-col gap-3 print:hidden">
+        <select name="urgency" aria-label="ชั้นความเร็ว" value={formData.urgency} onChange={handleInputChange} className="cursor-pointer rounded-md bg-white px-3 py-1 shadow">
+          <option value="">ไม่มีชั้นความเร็ว</option>
+          {URGENCIES.map(u => <option key={u} value={u}>{u}</option>)}
+        </select>
         <label className="flex cursor-pointer items-center gap-2 rounded-md bg-white px-3 py-1 shadow">
           <input type="checkbox" checked={thaiDigits} onChange={e => handleThaiDigitsChange(e.target.checked)} />
           เลขไทย

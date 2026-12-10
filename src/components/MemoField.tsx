@@ -27,7 +27,7 @@ const MemoField = ({ value, indent, className, ...props }: MemoFieldProps) => {
   }, [value]);
 
   return (
-    <div className={cn("min-w-0", className)}>
+    <div className={cn("min-w-0", indent && !value && "print:hidden", className)}>
       <textarea
         ref={ref}
         rows={1}

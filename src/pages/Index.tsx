@@ -241,6 +241,7 @@ const ThaiMemoForm = ({ org }: { org?: OrgFormProps }) => {
   const digits = (text: string) => thaiDigits ? toThaiDigits(text) : text;
   const isDuplicate = formData.duplicateCopy === "1";
   const isCopy = formData.duplicateCopy === "copy";
+  const reviewOnBack = isDuplicate && formData.reviewSide === "back";
   // สำเนาคู่ฉบับ: ผู้ร่าง ผู้พิมพ์/ทาน และผู้ตรวจ ลงลายมือชื่อและวันที่ ขอบล่างด้านขวา เดือนปีตามวันที่หนังสือ
   const reviewMonth = formData.date ? formatMemoDate(formData.date, thaiDigits).replace(/^\S+\s+/, "") : "";
   const reviewRows: [string, string][] = [
@@ -534,15 +535,28 @@ const ThaiMemoForm = ({ org }: { org?: OrgFormProps }) => {
 
           {/* ส่วนราชการเจ้าของเรื่อง โทร. โทรสาร อีเมล มุมล่างซ้าย */}
           {(bigGaruda || isNews) && <MemoField name="contact" aria-label="ส่วนราชการเจ้าของเรื่องและการติดต่อ" value={formData.contact} onChange={handleInputChange} className="mt-[1.35em] w-1/2 break-inside-avoid" placeholder={contactPlaceholder[formData.docType] ?? "ส่วนราชการเจ้าของเรื่อง"} />}
-          {isDuplicate && <div className="ml-auto mt-[1.35em] w-fit break-inside-avoid">
+          {isDuplicate && <div className={cn("ml-auto mt-[1.35em] w-fit break-inside-avoid", reviewOnBack && "print:hidden")}>
               {/* บนจอ: กรอกคำกำกับของผู้ร่าง ผู้พิมพ์/ทาน และผู้ตรวจ */}
               <div className="w-[9cm] rounded border border-dashed border-gray-400 p-2 text-[13pt] print:hidden">
-                <p className="text-gray-600">ผู้ลงชื่อกำกับสำเนาคู่ฉบับ (ขอบล่างขวา)</p>
+                <p className="text-gray-600">ผู้ลงชื่อกำกับสำเนาคู่ฉบับ</p>
+                <label className="flex gap-2"><span className="w-20 shrink-0">ที่ลงชื่อ</span>
+                  <select name="reviewSide" aria-label="ที่ลงชื่อกำกับ" value={formData.reviewSide} onChange={handleInputChange} className="flex-1 cursor-pointer rounded border bg-transparent outline-none">
+                    <option value="">ด้านหน้า ขอบล่างขวา</option>
+                    <option value="back">ด้านหลัง มุมล่างซ้าย (ที่ด้านหน้าไม่พอ)</option>
+                  </select>
+                </label>
+                {reviewOnBack && <p className="text-[11pt] leading-tight text-gray-600">ตอนพิมพ์จะได้หน้าด้านหลังเพิ่มต่อท้าย ให้พิมพ์สองหน้า หรือพิมพ์หน้านั้นแยกโดยกลับกระดาษแผ่นสุดท้าย ถ้าหนังสือมีจำนวนหน้าเป็นเลขคู่ พิมพ์สองหน้าจะขึ้นแผ่นใหม่</p>}
                 <div className="flex gap-2"><span className="w-20 shrink-0">ร่าง</span><MemoField name="drafterTitle" aria-label="ผู้ร่าง" value={formData.drafterTitle} onChange={handleInputChange} className="flex-1" placeholder="ผู้ร่าง" /></div>
                 <div className="flex gap-2"><span className="w-20 shrink-0">พิมพ์/ทาน</span><MemoField name="typistTitle" aria-label="ผู้พิมพ์/ทาน" value={formData.typistTitle} onChange={handleInputChange} className="flex-1" placeholder="เสมียน" /></div>
                 <div className="flex gap-2"><span className="w-20 shrink-0">ตรวจ</span><MemoField name="checkers" aria-label="ผู้ตรวจ" value={formData.checkers} onChange={handleInputChange} className="flex-1" placeholder={"ผอ.กอง ฯ\nจก. ฯ\n(บรรทัดละคน ตามลำดับชั้น)"} /></div>
               </div>
-              <div className="hidden print:block">
+              {!reviewOnBack && <div className="review-front hidden print:block">
+                {reviewRows.map(([role, title], i) => <p key={i} className="whitespace-nowrap">{"..................."}{role}{"..........."}{reviewMonth} ({title})</p>)}
+              </div>}
+            </div>}
+          {/* ด้านหลังสำเนาคู่ฉบับ: หน้าแยก ไม่มีเลขหน้า ลงชื่อกำกับมุมล่างซ้าย */}
+          {reviewOnBack && <div data-review-back className="review-back hidden h-[25cm] flex-col justify-end print:flex">
+              <div>
                 {reviewRows.map(([role, title], i) => <p key={i} className="whitespace-nowrap">{"..................."}{role}{"..........."}{reviewMonth} ({title})</p>)}
               </div>
             </div>}

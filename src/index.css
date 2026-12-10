@@ -130,6 +130,20 @@
   }
 }
 
+/* ด้านหลังสำเนาคู่ฉบับ: ไม่มีเลขหน้า ขอบซ้ายขวาสลับกับด้านหน้า */
+@page review-back {
+  margin: 2cm 3cm 2cm 2cm;
+
+  @top-center {
+    content: none;
+  }
+}
+
+.review-back {
+  page: review-back;
+  break-before: page;
+}
+
 @page :first {
   margin-top: 1.5cm;
 

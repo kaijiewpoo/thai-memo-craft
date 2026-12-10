@@ -36,6 +36,8 @@ try {
   await sleep(1500); // ให้เวลา PocketBase ถ้ายังจะสร้างบัญชีติดตั้ง
   check("ไม่เปิดหน้าติดตั้งของ PocketBase", /pbinstal|superuser account/i.test(server.log()), false);
   let r = await req("GET", "/api/org/setup");
+  const v6 = await fetch(`http://[::1]:${new URL(B).port}/api/org/setup`).then(x => x.json()).catch(() => null);
+  check("เปิดจาก localhost แบบ IPv6 (::1) นับเป็นเครื่องนี้", v6?.local, true);
   check("ต้องตั้งค่า และมาจากเครื่องนี้", [r.j?.needed, r.j?.local, r.j?.departments?.length, r.j?.unitName], [true, true, 9, "กองการศึกษา"]);
   const deps = r.j.departments;
   const ADMIN = { email: "admin@example.test", password: "adminpass123" };

@@ -209,6 +209,8 @@ const ThaiMemoForm = () => {
   const unitSigned = formData.docType === "statement" || isNews;
   const isCertificate = formData.docType === "certificate";
   const isMinutes = formData.docType === "minutes";
+  // ผนวกประกอบหนังสือ (อนุผนวก ๖ ประกอบผนวก ช ข้อ ๓)
+  const isAppendix = formData.docType === "appendix";
   // แบบที่ไม่มีคำขึ้นต้น อ้างถึง และสิ่งที่ส่งมาด้วย
   const noSalutation = isDecree || isCertificate || isMinutes;
   // บรรทัด "... ณ วันที่" ก่อนลงชื่อ
@@ -264,6 +266,30 @@ const ThaiMemoForm = () => {
       </PopoverContent>
     </Popover>;
 
+  const appendixBody = <main>
+      {/* บรรทัดระบุผนวก มุมขวาบน */}
+      <MemoField name="appendixLabel" aria-label="ผนวกประกอบหนังสือ" value={formData.appendixLabel} onChange={handleInputChange} className="ml-auto w-[11cm] text-right [&_textarea]:text-right" placeholder={"ผนวก ก ประกอบหนังสือ (ส่วนราชการ)\nที่ กห ..../.... ลง ... (วัน เดือน ปี)"} />
+      <div className="mt-[1.35em] text-center">{centered("", "subject", "ชื่อผนวก", "ชื่อผนวก")}</div>
+      <MemoField indent numbered name="reason" aria-label="ข้อความผนวก" value={formData.reason} onChange={handleInputChange} className="mt-[6pt]" placeholder={"๑.  ข้อความ...\n(กด Enter ท้ายบรรทัดเพื่อขึ้นข้อถัดไป)"} />
+      {/* การรับรองความถูกต้อง พิมพ์ไว้ด้านขวาของหนังสือ */}
+      <div className="ml-auto mt-[1.35em] w-1/2 break-inside-avoid text-center">
+        <select name="appendixCertify" aria-label="คำรับรองผนวก" value={formData.appendixCertify} onChange={handleInputChange} className="mb-1 cursor-pointer rounded border border-gray-300 bg-white text-[13pt] print:hidden">
+          <option value="">ตรวจถูกต้อง (ทั่วไป ข้าราชการชั้นสัญญาบัตร)</option>
+          <option value="important">ขอรับรองว่าถูกต้อง (เรื่องสำคัญ หัวหน้าส่วนราชการ)</option>
+        </select>
+        <p>{formData.appendixCertify === "important" ? "ขอรับรองว่าถูกต้อง" : "ตรวจถูกต้อง"}</p>
+        <input name="certifierPrefix" aria-label="ยศผู้รับรองผนวก" value={formData.certifierPrefix} onChange={handleInputChange} placeholder="ยศ" className="mt-[1.35em] block w-24 bg-transparent outline-none placeholder:italic placeholder:text-gray-400/80 focus:bg-blue-50 print:placeholder:text-transparent" />
+        <div className="flex items-baseline justify-center print:hidden">
+          <span>(</span>
+          <MemoField name="certifierName" aria-label="ชื่อผู้รับรองผนวก" value={formData.certifierName} onChange={handleInputChange} className="w-3/4 [&_textarea]:text-center" placeholder="ชื่อ  สกุล" />
+          <span>)</span>
+        </div>
+        <p className="hidden whitespace-pre-wrap print:block">({formData.certifierName})</p>
+        <MemoField name="certifierPosition" aria-label="ตำแหน่งผู้รับรองผนวก" value={formData.certifierPosition} onChange={handleInputChange} className="[&_textarea]:text-center" placeholder="ตำแหน่ง" />
+        <MemoField name="certifyDate" aria-label="วันที่รับรองผนวก" value={formData.certifyDate} onChange={handleInputChange} className="[&_textarea]:text-center" placeholder="วัน เดือน ปี ที่รับรอง" />
+      </div>
+    </main>;
+
   return <div className="min-h-screen bg-gray-200 p-8 font-sarabun text-[16pt] leading-[1.35] text-black overflow-x-auto print:min-h-0 print:overflow-visible print:bg-white print:p-0">
       {/* กระดาษ A4: ขอบบน 1.5 ซ้าย 3 ขวา 2 ล่าง 2 ซม. (ตอนพิมพ์ใช้ขอบจาก @page) */}
       <div className="relative mx-auto w-[21cm] min-h-[29.7cm] bg-white pt-[1.5cm] pr-[2cm] pb-[2cm] pl-[3cm] shadow-2xl print:w-auto print:min-h-0 print:p-0 print:shadow-none">
@@ -278,6 +304,7 @@ const ThaiMemoForm = () => {
         {isDuplicate && <p className="mb-[6pt] text-center">- สำเนาคู่ฉบับ -</p>}
         {/* สำเนา: คำว่า สำเนา ในวงเล็บไม่เว้นวรรค กึ่งกลางเหนือบรรทัดแรก */}
         {isCopy && <p className="mb-[6pt] text-center">(สำเนา)</p>}
+        {isAppendix ? appendixBody : <>
 
         {bigGaruda ? <header className="relative flex h-[3cm] justify-center">
             {/* ครุฑสูง ๓ กว้าง ๒.๗ ซม. กึ่งกลาง */}
@@ -518,6 +545,7 @@ const ThaiMemoForm = () => {
               <MemoField name="certifyDate" aria-label="วันที่รับรองสำเนา" value={formData.certifyDate} onChange={handleInputChange} className="[&_textarea]:text-center" placeholder="วัน เดือน ปี ที่รับรอง" />
             </div>}
         </main>
+          </>}
       </div>
 
       {/* ปุ่มเมนู UI (ไม่แสดงตอนพิมพ์) */}

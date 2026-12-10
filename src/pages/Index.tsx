@@ -272,13 +272,13 @@ const ThaiMemoForm = () => {
 
         {bigGaruda ? <header className="relative flex h-[3cm] justify-center">
             {/* ครุฑสูง ๓ กว้าง ๒.๗ ซม. กึ่งกลาง */}
-            <img src="/garuda.png" alt="ตราครุฑ" className="h-[3cm] w-[2.7cm] object-contain" />
+            <img src={`${import.meta.env.BASE_URL}garuda.png`} alt="ตราครุฑ" className="h-[3cm] w-[2.7cm] object-contain" />
             {/* ชั้นความเร็ว: ตัวแดง หนา 32 pt */}
             {formData.urgency && <p className={cn("absolute text-[32pt] font-bold leading-none text-[#e00] [print-color-adjust:exact]", bigGaruda ? "bottom-0 left-0" : "left-[1.8cm] top-0")}>{formData.urgency}</p>}
             {/* ด่วนภายใน: ระบุวันเวลาที่ต้องถึงผู้รับ มุมขวาบน */}
             {formData.urgency === "ด่วนภายใน" && formData.urgencyDeadline && <p className="absolute right-0 top-0 whitespace-nowrap text-[18pt] font-bold leading-tight text-[#e00] [print-color-adjust:exact]">{formData.urgencyDeadline}</p>}
           </header> : isPlainNote || isNews || isMinutes ? formData.urgency && <p className="text-[32pt] font-bold leading-none text-[#e00] [print-color-adjust:exact]">{formData.urgency}{formData.urgency === "ด่วนภายใน" && formData.urgencyDeadline && <span className="ml-4 text-[18pt]">{formData.urgencyDeadline}</span>}</p> : <header className="relative flex h-[1.5cm] items-end justify-center">
-            <img src="/garuda.png" alt="ตราครุฑ" className="absolute left-0 top-0 h-[1.5cm] w-[1.38cm] object-contain" />
+            <img src={`${import.meta.env.BASE_URL}garuda.png`} alt="ตราครุฑ" className="absolute left-0 top-0 h-[1.5cm] w-[1.38cm] object-contain" />
             {/* ชั้นความเร็ว: ตัวแดง หนา 32 pt */}
             {formData.urgency && <p className={cn("absolute text-[32pt] font-bold leading-none text-[#e00] [print-color-adjust:exact]", bigGaruda ? "bottom-0 left-0" : "left-[1.8cm] top-0")}>{formData.urgency}</p>}
             {/* ด่วนภายใน: ระบุวันเวลาที่ต้องถึงผู้รับ มุมขวาบน */}

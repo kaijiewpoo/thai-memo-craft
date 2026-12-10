@@ -46,6 +46,7 @@ export const DOC_TYPES = [
   { value: "news", label: "ข่าว" },
   { value: "certificate", label: "หนังสือรับรอง" },
   { value: "minutes", label: "รายงานการประชุม" },
+  { value: "appendix", label: "ผนวก (ภาคผนวกประกอบหนังสือ)" },
 ];
 
 export const isExternalType = (docType: string) => docType === "external" || docType === "external-mod";
@@ -127,6 +128,10 @@ export const emptyMemo = {
   leaveDayBlank: "",
   /** หนังสือภายนอก: ส่วนราชการเจ้าของเรื่อง โทร. โทรสาร อีเมล ท้ายหนังสือ */
   contact: "",
+  /** ผนวก: บรรทัดมุมขวาบน เช่น "ผนวก ก ประกอบหนังสือ ... ที่ ... ลง ..." */
+  appendixLabel: "",
+  /** ผนวก: "" ตรวจถูกต้อง (ทั่วไป) หรือ "important" ขอรับรองว่าถูกต้อง (เรื่องสำคัญ โดยหัวหน้าส่วนราชการ) */
+  appendixCertify: "",
   /** จ่าหน้าซอง (ข้อ ๒๓, อนุผนวก ข ๗–๘): "" ส่งโดยเจ้าหน้าที่นำสาร, "post" ส่งทางไปรษณีย์ */
   envMode: "",
   /** ขนาดซอง ข้อ ๓๘.๒: DL, C4, C5, C6 */

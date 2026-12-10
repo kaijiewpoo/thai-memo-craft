@@ -144,6 +144,25 @@ export const memoToThaiDigits = (memo: Memo): Memo =>
     }),
   ) as Memo;
 
+/** แปลงข้อมูลที่อ่านจาก JSON กลับเป็นเอกสาร ช่องที่ไม่มีหรือชนิดไม่ถูกใช้ค่าว่าง */
+export const parseMemo = (saved: unknown): Memo => {
+  const source = (saved && typeof saved === "object" ? saved : {}) as Record<string, unknown>;
+  const memo: Memo = { ...emptyMemo };
+  for (const key of Object.keys(emptyMemo) as (keyof Memo)[]) {
+    const value = source[key];
+    if (key === "referenceTo" || key === "attachments") {
+      // ร่างรุ่นก่อนเก็บเป็นข้อความเดียว บรรทัดละรายการ
+      const items = typeof value === "string" ? value.split("\n") : value;
+      if (Array.isArray(items) && items.length && items.every((item) => typeof item === "string")) memo[key] = items;
+    } else if (key !== "date" && typeof value === "string") {
+      memo[key] = value;
+    }
+  }
+  const date = new Date((source.date as string | undefined) ?? NaN);
+  if (!Number.isNaN(date.getTime())) memo.date = date;
+  return memo;
+};
+
 /** อ่านร่างที่เก็บไว้ในเบราว์เซอร์ ถ้าไม่มีหรืออ่านไม่ได้จะคืนฟอร์มเปล่า */
 export const loadDraft = (): Draft => {
   const fallback: Draft = { memo: emptyMemo, thaiDigits: true };
@@ -151,20 +170,7 @@ export const loadDraft = (): Draft => {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return fallback;
     const saved = JSON.parse(raw);
-    const memo: Memo = { ...emptyMemo };
-    for (const key of Object.keys(emptyMemo) as (keyof Memo)[]) {
-      const value = saved.memo?.[key];
-      if (key === "referenceTo" || key === "attachments") {
-        // ร่างรุ่นก่อนเก็บเป็นข้อความเดียว บรรทัดละรายการ
-        const items = typeof value === "string" ? value.split("\n") : value;
-        if (Array.isArray(items) && items.length && items.every((item) => typeof item === "string")) memo[key] = items;
-      } else if (key !== "date" && typeof value === "string") {
-        memo[key] = value;
-      }
-    }
-    const date = new Date(saved.memo?.date ?? NaN);
-    if (!Number.isNaN(date.getTime())) memo.date = date;
-    return { memo, thaiDigits: saved.thaiDigits !== false };
+    return { memo: parseMemo(saved.memo), thaiDigits: saved.thaiDigits !== false };
   } catch {
     return fallback;
   }

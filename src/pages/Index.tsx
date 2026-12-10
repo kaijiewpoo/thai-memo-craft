@@ -11,6 +11,8 @@ import { buddhistYear, formatFullDate, formatMemoDate, FULL_MONTHS, toThaiDigits
 import { emptyMemo, loadDraft, memoToThaiDigits, saveDraft, isExternalType, CLASSIFICATIONS, CLOSINGS, DOC_TYPES, EXTERNAL_SALUTATIONS, SALUTATIONS, SIGN_MODES, URGENCIES } from "@/lib/memoDraft";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useToast } from "@/hooks/use-toast";
+import DocumentsDialog from "@/components/DocumentsDialog";
+import { deleteDoc, getCurrentDocId, listDocs, sameMemo, saveDoc, setCurrentDocId, type SavedDoc } from "@/lib/documents";
 
 type DecreeLine = "special" | "number" | "subject" | "about" | "edition" | "year";
 
@@ -81,7 +83,53 @@ const ThaiMemoForm = () => {
       }));
     }
   };
+  // เอกสารที่เก็บไว้ในเครื่อง (ใช้คนเดียว)
+  const [docs, setDocs] = useState(listDocs);
+  const [currentId, setCurrentId] = useState(() => {
+    const id = getCurrentDocId();
+    return id && listDocs().some(d => d.id === id) ? id : null;
+  });
+  const [docsOpen, setDocsOpen] = useState(false);
+  useEffect(() => setCurrentDocId(currentId), [currentId]);
+  const savedVersion = docs.find(d => d.id === currentId);
+  const unsaved = savedVersion ? !sameMemo(savedVersion.memo, formData) : !sameMemo(emptyMemo, formData);
+  const confirmDiscard = () => !unsaved || window.confirm("เอกสารที่เปิดอยู่ยังไม่ได้บันทึกเก็บ ต้องการทิ้งการแก้ไขหรือไม่");
+  const handleSaveDoc = () => {
+    if (formData.classification) {
+      toast({ title: "เก็บไม่ได้", description: "เอกสารที่มีชั้นความลับจะไม่ถูกเก็บไว้ในเครื่อง", variant: "destructive" });
+      return;
+    }
+    try {
+      const doc = saveDoc(formData, currentId);
+      setCurrentId(doc.id);
+      setDocs(listDocs());
+      toast({ title: "บันทึกเก็บแล้ว", description: formData.subject || "เอกสารไม่มีชื่อเรื่อง" });
+    } catch {
+      toast({ title: "บันทึกไม่สำเร็จ", description: "พื้นที่เก็บข้อมูลในเบราว์เซอร์อาจเต็ม", variant: "destructive" });
+    }
+  };
+  const handleOpenDoc = (doc: SavedDoc) => {
+    if (doc.id !== currentId && !confirmDiscard()) return;
+    setFormData(doc.memo);
+    setCurrentId(doc.id);
+    setDocsOpen(false);
+  };
+  const handleCopyDoc = (doc: SavedDoc) => {
+    if (!confirmDiscard()) return;
+    // ฉบับใหม่ยังไม่มีเลขที่และวันที่ ให้ลงใหม่ตอนออกหนังสือ
+    setFormData({ ...doc.memo, referenceNumber: "", date: undefined });
+    setCurrentId(null);
+    setDocsOpen(false);
+  };
+  const handleDeleteDoc = (doc: SavedDoc) => {
+    if (!window.confirm(`ลบ "${doc.memo.subject || "เอกสารไม่มีชื่อเรื่อง"}" ออกจากเครื่องนี้? ลบแล้วกู้คืนไม่ได้`)) return;
+    deleteDoc(doc.id);
+    setDocs(listDocs());
+    if (doc.id === currentId) setCurrentId(null);
+  };
   const handleClearForm = () => {
+    if (!confirmDiscard()) return;
+    setCurrentId(null);
     setFormData(emptyMemo);
     toast({
       title: "ล้างข้อมูล",
@@ -449,9 +497,12 @@ const ThaiMemoForm = () => {
           <input type="checkbox" checked={thaiDigits} onChange={e => handleThaiDigitsChange(e.target.checked)} />
           เลขไทย
         </label>
+        <Button onClick={handleSaveDoc} className="bg-blue-700 hover:bg-blue-800">บันทึกเก็บ{unsaved && " *"}</Button>
+        <Button onClick={() => { setDocs(listDocs()); setDocsOpen(true); }} variant="outline" className="bg-white">เอกสารของฉัน ({docs.length})</Button>
         <Button onClick={handleClearForm} variant="destructive">ล้างข้อมูล</Button>
         <Button onClick={handlePrint} className="bg-zinc-600 hover:bg-zinc-700">พิมพ์</Button>
       </div>
+      <DocumentsDialog open={docsOpen} onOpenChange={setDocsOpen} docs={docs} currentId={currentId} onOpenDoc={handleOpenDoc} onCopyDoc={handleCopyDoc} onDeleteDoc={handleDeleteDoc} />
     </div>;
 };
 

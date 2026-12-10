@@ -19,7 +19,7 @@ export default {
 		},
 		extend: {
 			fontFamily: {
-				sarabun: ['"TH Sarabun New"', 'sans-serif'],
+				sarabun: ['"TH Sarabun PSK"', '"TH Sarabun New"', 'sans-serif'],
 			},
 			colors: {
 				border: 'hsl(var(--border))',

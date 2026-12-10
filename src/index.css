@@ -101,3 +101,39 @@
     @apply bg-background text-foreground;
   }
 }
+
+@font-face {
+  font-family: "TH Sarabun New";
+  src: url("/fonts/THSarabunNew.ttf") format("truetype");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "TH Sarabun New";
+  src: url("/fonts/THSarabunNew-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-display: swap;
+}
+
+/* หน้ากระดาษตอนพิมพ์: หน้าแรกขอบบน 1.5 ซม. หน้าถัดไปมีเลขหน้า - ๒ - */
+@page {
+  size: A4;
+  margin: 3.5cm 2cm 2cm 3cm;
+
+  @top-center {
+    content: "- " counter(page, thai) " -";
+    font-family: "TH Sarabun PSK", "TH Sarabun New", sans-serif;
+    font-size: 16pt;
+    vertical-align: bottom;
+    padding-bottom: 0.7cm;
+  }
+}
+
+@page :first {
+  margin-top: 1.5cm;
+
+  @top-center {
+    content: none;
+  }
+}

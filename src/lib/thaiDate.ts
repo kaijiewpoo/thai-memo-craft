@@ -14,3 +14,14 @@ export const formatMemoDate = (date: Date, thaiDigits = true) => {
   const text = `${date.getDate()} ${SHORT_MONTHS[date.getMonth()]} ${year}`;
   return thaiDigits ? toThaiDigits(text) : text;
 };
+
+const FULL_MONTHS = [
+  "มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน",
+  "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม",
+];
+
+/** รูปแบบวันที่ในหนังสือภายนอก: เดือนเต็มและปี พ.ศ. ๔ หลัก เช่น ๑๐ ธันวาคม ๒๕๖๙ */
+export const formatFullDate = (date: Date, thaiDigits = true) => {
+  const text = `${date.getDate()} ${FULL_MONTHS[date.getMonth()]} ${buddhistYear(date)}`;
+  return thaiDigits ? toThaiDigits(text) : text;
+};

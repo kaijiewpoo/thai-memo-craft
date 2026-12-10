@@ -9,6 +9,8 @@ import DocPage from "@/org/DocPage";
 import RegisterPage from "@/org/RegisterPage";
 import IncomingListPage from "@/org/IncomingListPage";
 import IncomingPage from "@/org/IncomingPage";
+import ReportsPage from "@/org/ReportsPage";
+import UsersPage from "@/org/UsersPage";
 
 const NavBar = ({ user }: { user: OrgUser }) => {
   const { pathname } = useLocation();
@@ -18,6 +20,8 @@ const NavBar = ({ user }: { user: OrgUser }) => {
       {link("/", "หนังสือออก")}
       {link("/incoming", "หนังสือเข้า")}
       {link("/register", "ทะเบียนกลาง")}
+      {link("/reports", "งานค้าง")}
+      {user.role === "admin" && link("/users", "ผู้ใช้")}
       <span className="ml-auto text-[13pt]">{displayName(user)} · {ROLE_LABELS[user.role] ?? user.role}</span>
       <Button size="sm" variant="secondary" onClick={() => pb.authStore.clear()}>ออกจากระบบ</Button>
     </header>;
@@ -43,6 +47,8 @@ const OrgApp = () => {
         <Route path="/incoming" element={<Shell user={user}><IncomingListPage user={user} /></Shell>} />
         <Route path="/incoming/:id" element={<Shell user={user}><IncomingPage user={user} /></Shell>} />
         <Route path="/register" element={<Shell user={user}><RegisterPage user={user} /></Shell>} />
+        <Route path="/reports" element={<Shell user={user}><ReportsPage user={user} /></Shell>} />
+        <Route path="/users" element={<Shell user={user}><UsersPage user={user} /></Shell>} />
         <Route path="/doc/:id" element={<DocPage user={user} />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

@@ -100,6 +100,63 @@ routerAdd("POST", "/api/org/documents/{id}/action", (e) => {
       doc.set("registerNo", no);
       doc.set("issuedAt", now.toISOString());
       next = "issued";
+
+      // หนังสือภายใน: ส่งถึงแผนกในหน่วยโดยตรง ลงทะเบียนรับให้ และแผนกปฏิบัติตามขั้นตอนหนังสือเข้า
+      const toDepts = Array.isArray(body.toDepartments) ? body.toDepartments.map(String).filter(Boolean) : [];
+      if (toDepts.length) {
+        const lastInc = txApp.findRecordsByFilter("incoming", "year = {:year}", "-no", 1, 0, { year });
+        const lastRec = txApp.findRecordsByFilter("register_entries", "kind = 'receive' && year = {:year}", "-no", 1, 0, { year });
+        const recvNo = Math.max(lastInc.length ? lastInc[0].getInt("no") : 0, lastRec.length ? lastRec[0].getInt("no") : 0) + 1;
+        const fromDept = txApp.findRecordById("departments", doc.getString("department"));
+        const fromText = fromDept.getString("short") || fromDept.getString("name");
+        const names = [];
+        for (const d of toDepts) {
+          const dep = txApp.findRecordById("departments", d);
+          names.push(dep.getString("short") || dep.getString("name"));
+        }
+        const orderText = `หนังสือภายใน ส่งถึง ${names.join(", ")}`;
+        const inc = new Record(txApp.findCollectionByNameOrId("incoming"));
+        inc.set("year", year);
+        inc.set("no", recvNo);
+        inc.set("refNo", refNo);
+        inc.set("docDate", shortDate(new Date(memo.date)));
+        inc.set("fromText", fromText);
+        inc.set("toText", names.join(", "));
+        inc.set("subject", memo.subject || "");
+        inc.set("urgency", memo.urgency || "");
+        inc.set("status", "in_progress");
+        inc.set("order", orderText);
+        inc.set("orderBy", user.id);
+        inc.set("orderedAt", now.toISOString());
+        inc.set("departments", toDepts);
+        inc.set("document", doc.id);
+        inc.set("createdBy", user.id);
+        inc.set("history", [{ at: now.toISOString(), by: user.id, name: userName, action: "register", note: orderText }]);
+        txApp.save(inc);
+        const asgCol = txApp.findCollectionByNameOrId("assignments");
+        for (const d of toDepts) {
+          const a = new Record(asgCol);
+          a.set("incoming", inc.id);
+          a.set("department", d);
+          a.set("status", "pending");
+          txApp.save(a);
+        }
+        const recv = new Record(txApp.findCollectionByNameOrId("register_entries"));
+        recv.set("kind", "receive");
+        recv.set("year", year);
+        recv.set("no", recvNo);
+        recv.set("refNo", refNo);
+        recv.set("docDate", shortDate(new Date(memo.date)));
+        recv.set("fromText", fromText);
+        recv.set("toText", names.join(", "));
+        recv.set("subject", memo.subject || "");
+        recv.set("action", orderText);
+        recv.set("incoming", inc.id);
+        recv.set("createdBy", user.id);
+        txApp.save(recv);
+        entry.set("toText", [entry.getString("toText"), names.join(", ")].filter(Boolean).join(" / "));
+        txApp.save(entry);
+      }
     } else {
       throw new BadRequestError("ไม่รู้จักคำสั่ง " + action);
     }

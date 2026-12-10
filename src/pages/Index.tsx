@@ -13,6 +13,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { useToast } from "@/hooks/use-toast";
 import DocumentsDialog from "@/components/DocumentsDialog";
 import RegisterDialog from "@/components/RegisterDialog";
+import { EnvelopeDialog } from "@/components/Envelope";
 import { addEntry, getUnitPrefix, listEntries, nextNumber, setUnitPrefix } from "@/lib/registers";
 import { deleteDoc, getCurrentDocId, listDocs, sameMemo, saveDoc, setCurrentDocId, type SavedDoc } from "@/lib/documents";
 
@@ -132,6 +133,14 @@ const ThaiMemoForm = () => {
   // ทะเบียนรับ-ส่งส่วนตัว
   const [entries, setEntries] = useState(listEntries);
   const [registerOpen, setRegisterOpen] = useState(false);
+  const [envelopeOpen, setEnvelopeOpen] = useState(false);
+  const handleEnvelope = () => {
+    if (formData.classification) {
+      toast({ title: "พิมพ์ซองไม่ได้", description: "หนังสือที่มีชั้นความลับต้องบรรจุซองตามระเบียบการรักษาความปลอดภัยแห่งชาติ", variant: "destructive" });
+      return;
+    }
+    setEnvelopeOpen(true);
+  };
   const sentEntry = entries.find(e => e.kind === "send" && e.docId && e.docId === currentId);
   /** ออกเลขหนังสือส่ง: ลงทะเบียนส่ง ใส่ "ที่ <รหัสหน่วย>/<เลขทะเบียนส่ง>" และวันที่ แล้วบันทึกเก็บเอกสาร */
   const handleIssueNumber = () => {
@@ -543,9 +552,11 @@ const ThaiMemoForm = () => {
         <Button onClick={handleIssueNumber} variant="outline" className="bg-white">{sentEntry ? `ทะเบียนส่งที่ ${digits(String(sentEntry.no))}` : "ออกเลขหนังสือส่ง"}</Button>
         <Button onClick={() => { setEntries(listEntries()); setRegisterOpen(true); }} variant="outline" className="bg-white">ทะเบียนรับ-ส่ง</Button>
         <Button onClick={handleClearForm} variant="destructive">ล้างข้อมูล</Button>
+        <Button onClick={handleEnvelope} variant="outline" className="bg-white">จ่าหน้าซอง</Button>
         <Button onClick={handlePrint} className="bg-zinc-600 hover:bg-zinc-700">พิมพ์</Button>
       </div>
       <RegisterDialog open={registerOpen} onOpenChange={setRegisterOpen} entries={entries} onChanged={() => setEntries(listEntries())} thaiDigits={thaiDigits} />
+      <EnvelopeDialog open={envelopeOpen} onOpenChange={setEnvelopeOpen} memo={formData} garudaSrc={`${import.meta.env.BASE_URL}garuda.png`} onChange={patch => setFormData(prev => ({ ...prev, ...patch }))} />
       <DocumentsDialog open={docsOpen} onOpenChange={setDocsOpen} docs={docs} currentId={currentId} onOpenDoc={handleOpenDoc} onCopyDoc={handleCopyDoc} onDeleteDoc={handleDeleteDoc} />
     </div>;
 };

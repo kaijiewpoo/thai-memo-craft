@@ -585,7 +585,7 @@ const ThaiMemoForm = () => {
       </div>
       <RegisterDialog open={registerOpen} onOpenChange={setRegisterOpen} entries={entries} onChanged={() => setEntries(listEntries())} thaiDigits={thaiDigits} />
       <EnvelopeDialog open={envelopeOpen} onOpenChange={setEnvelopeOpen} memo={formData} garudaSrc={`${import.meta.env.BASE_URL}garuda.png`} onChange={patch => setFormData(prev => ({ ...prev, ...patch }))} />
-      <DocumentsDialog open={docsOpen} onOpenChange={setDocsOpen} docs={docs} currentId={currentId} onOpenDoc={handleOpenDoc} onCopyDoc={handleCopyDoc} onDeleteDoc={handleDeleteDoc} />
+      <DocumentsDialog open={docsOpen} onOpenChange={setDocsOpen} docs={docs} currentId={currentId} onOpenDoc={handleOpenDoc} onCopyDoc={handleCopyDoc} onDeleteDoc={handleDeleteDoc} onImported={() => { setDocs(listDocs()); setEntries(listEntries()); }} />
     </div>;
 };
 

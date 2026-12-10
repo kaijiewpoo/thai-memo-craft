@@ -6,20 +6,23 @@ export type SavedDoc = { id: string; updatedAt: string; memo: Memo };
 const DOCS_KEY = "thai-memo-documents";
 const CURRENT_KEY = "thai-memo-current-doc";
 
+/** อ่านรายการเอกสารจาก JSON (ในเครื่องหรือไฟล์สำรอง) ตัดเอกสารลับออก */
+export const parseDocs = (raw: unknown): SavedDoc[] =>
+  (Array.isArray(raw) ? raw : [])
+    .filter(d => d && typeof d.id === "string")
+    .map(d => ({ id: d.id, updatedAt: typeof d.updatedAt === "string" ? d.updatedAt : "", memo: parseMemo(d.memo) }))
+    .filter(d => !d.memo.classification)
+    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+
 export const listDocs = (): SavedDoc[] => {
   try {
-    const raw = JSON.parse(localStorage.getItem(DOCS_KEY) ?? "[]");
-    if (!Array.isArray(raw)) return [];
-    return raw
-      .filter(d => d && typeof d.id === "string")
-      .map(d => ({ id: d.id, updatedAt: typeof d.updatedAt === "string" ? d.updatedAt : "", memo: parseMemo(d.memo) }))
-      .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+    return parseDocs(JSON.parse(localStorage.getItem(DOCS_KEY) ?? "[]"));
   } catch {
     return [];
   }
 };
 
-const writeDocs = (docs: SavedDoc[]) => localStorage.setItem(DOCS_KEY, JSON.stringify(docs));
+export const writeDocs = (docs: SavedDoc[]) => localStorage.setItem(DOCS_KEY, JSON.stringify(docs));
 
 /** เก็บเอกสาร ถ้ามี id เดิมจะเขียนทับ เอกสารที่มีชั้นความลับเก็บไม่ได้ */
 export const saveDoc = (memo: Memo, id?: string | null): SavedDoc => {

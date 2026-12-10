@@ -10,7 +10,8 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "dev:org": "vite --mode org",
-    "build:org": "vite build --mode org"
+    "build:org": "vite build --mode org",
+    "test:server": "node server/tests/api.test.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.0",

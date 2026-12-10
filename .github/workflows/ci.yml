@@ -1,6 +1,6 @@
 name: CI
 
-# ตรวจทุก pull request: lint, type-check, build ทั้งแบบบุคคลและแบบองค์กร และทดสอบเซิร์ฟเวอร์แบบองค์กร
+# ตรวจทุก pull request: lint, type-check, build ทั้งแบบบุคคลและแบบองค์กร ทดสอบเซิร์ฟเวอร์ และทดสอบหน้าเว็บในเบราว์เซอร์
 on:
   pull_request:
   workflow_dispatch:
@@ -33,3 +33,7 @@ jobs:
           echo "${PB_SHA256_LINUX}  pb.zip" | sha256sum -c -
           unzip -o pb.zip pocketbase -d server
       - run: npm run test:server
+      # ทดสอบหน้าเว็บทั้งสองแบบด้วย Chrome ที่มีในเครื่อง ubuntu ของ GitHub
+      - run: npm run test:e2e
+        env:
+          BROWSER: /usr/bin/google-chrome

@@ -77,9 +77,11 @@ npm run dev:org
 npm run build:org
 # ทดสอบสิทธิ์และขั้นตอนงานทั้งหมดกับฐานข้อมูลใหม่เปล่า (ใช้ server/pocketbase.exe)
 npm run test:server
+# ทดสอบหน้าเว็บทั้งแบบบุคคลและแบบองค์กรใน Chrome/Edge แบบไม่มีหน้าต่าง (ต้อง build ทั้งสองแบบก่อน)
+npm run test:e2e
 ```
 
-ทุก pull request GitHub จะรัน lint, type-check, build ทั้งสองแบบ และ `test:server` ให้อัตโนมัติ (`.github/workflows/ci.yml`)
+ทุก pull request GitHub จะรัน lint, type-check, build ทั้งสองแบบ `test:server` และ `test:e2e` ให้อัตโนมัติ (`.github/workflows/ci.yml`)
 
 - `pb_migrations/` ตาราง สิทธิ์ (API rules) และข้อมูลตั้งต้นแผนกตามผังกองการศึกษา
 - `pb_hooks/workflow.pb.js` ขั้นตอนหนังสือออกและการออกเลข (`POST /api/org/documents/{id}/action`)

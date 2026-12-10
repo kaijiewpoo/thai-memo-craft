@@ -36,6 +36,9 @@ export const DOC_TYPES = [
   { value: "note", label: "บันทึก (แบบย่อ)" },
   { value: "external", label: "หนังสือภายนอก" },
   { value: "external-mod", label: "หนังสือภายนอกที่ใช้ภายใน กห." },
+  { value: "seal", label: "หนังสือประทับตรา" },
+  { value: "order", label: "คำสั่งทั่วไป" },
+  { value: "order-special", label: "คำสั่งเฉพาะ" },
 ];
 
 export const isExternalType = (docType: string) => docType === "external" || docType === "external-mod";
@@ -75,6 +78,14 @@ export const emptyMemo = {
   signMode: "",
   /** ตำแหน่งที่ลงชื่อแทน */
   principalPosition: "",
+  /** หนังสือประทับตรา: ชื่อส่วนราชการที่ส่งหนังสือออก (ใต้ตราประทับ) */
+  sealUnit: "",
+  /** คำสั่ง: ชื่อเต็มส่วนราชการหรือตำแหน่งผู้มีอำนาจออกคำสั่ง ต่อจากคำว่า "คำสั่ง" */
+  orderIssuer: "",
+  /** คำสั่ง: ข้อความต่อจาก "ทั้งนี้ ตั้งแต่" */
+  effectiveFrom: "",
+  /** คำสั่ง: "1" เว้นเลขวันที่ใน "สั่ง ณ วันที่" ไว้เขียนด้วยมือ */
+  leaveDayBlank: "",
   /** หนังสือภายนอก: ส่วนราชการเจ้าของเรื่อง โทร. โทรสาร อีเมล ท้ายหนังสือ */
   contact: "",
 };

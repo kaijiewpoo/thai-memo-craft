@@ -1,0 +1,2 @@
+# สคริปต์ Windows ต้องขึ้นบรรทัดแบบ CRLF แม้ชุดติดตั้งจะสร้างบน Linux
+*.bat text eol=crlf

@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { currentUser, displayName, pb, ROLE_LABELS, type OrgUser } from "@/org/pb";
 import LoginPage from "@/org/LoginPage";
+import SetupPage, { type SetupInfo } from "@/org/SetupPage";
 import InboxPage from "@/org/InboxPage";
 import DocPage from "@/org/DocPage";
 import RegisterPage from "@/org/RegisterPage";
@@ -40,7 +41,12 @@ const OrgApp = () => {
   useEffect(() => {
     if (pb.authStore.isValid) pb.collection("users").authRefresh().catch(() => pb.authStore.clear());
   }, []);
-  if (!user) return <LoginPage />;
+  // ยังไม่มีผู้ใช้เลย: หน้าตั้งค่าครั้งแรก
+  const [setup, setSetup] = useState<SetupInfo | null>(null);
+  useEffect(() => {
+    if (!user) pb.send<SetupInfo>("/api/org/setup", {}).then(setSetup).catch(() => setSetup(null));
+  }, [user]);
+  if (!user) return setup?.needed ? <SetupPage info={setup} /> : <LoginPage />;
   return <BrowserRouter>
       <Routes>
         <Route path="/" element={<Shell user={user}><InboxPage user={user} /></Shell>} />

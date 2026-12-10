@@ -10,6 +10,7 @@ import { startPocketBase } from "./pb.mjs";
 
 const server = await startPocketBase(Number(process.env.PB_TEST_PORT || 8095));
 const B = server.url;
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 const finish = async (code) => { await server.stop(); process.exit(code); };
 
 let fails = 0, passes = 0;
@@ -32,6 +33,8 @@ const q = (filter) => encodeURIComponent(filter);
 try {
   // ---------- ตั้งค่าครั้งแรก ----------
   group("ตั้งค่าครั้งแรก");
+  await sleep(1500); // ให้เวลา PocketBase ถ้ายังจะสร้างบัญชีติดตั้ง
+  check("ไม่เปิดหน้าติดตั้งของ PocketBase", /pbinstal|superuser account/i.test(server.log()), false);
   let r = await req("GET", "/api/org/setup");
   check("ต้องตั้งค่า และมาจากเครื่องนี้", [r.j?.needed, r.j?.local, r.j?.departments?.length, r.j?.unitName], [true, true, 9, "กองการศึกษา"]);
   const deps = r.j.departments;

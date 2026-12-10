@@ -37,7 +37,14 @@ const str = (v: unknown) => (typeof v === "string" ? v : "");
 
 export const listEntries = (): RegisterEntry[] => {
   try {
-    const raw = JSON.parse(localStorage.getItem(KEY) ?? "[]");
+    return parseEntries(JSON.parse(localStorage.getItem(KEY) ?? "[]"));
+  } catch {
+    return [];
+  }
+};
+
+/** อ่านรายการทะเบียนจาก JSON (ในเครื่องหรือไฟล์สำรอง) */
+export const parseEntries = (raw: unknown): RegisterEntry[] => {
     if (!Array.isArray(raw)) return [];
     return raw
       .filter(e => e && (e.kind === "send" || e.kind === "receive") && Number.isInteger(e.year) && Number.isInteger(e.no))
@@ -46,12 +53,9 @@ export const listEntries = (): RegisterEntry[] => {
         refNo: str(e.refNo), docDate: str(e.docDate), from: str(e.from), to: str(e.to), subject: str(e.subject),
         action: str(e.action), note: str(e.note), docId: str(e.docId) || undefined,
       }));
-  } catch {
-    return [];
-  }
 };
 
-const writeEntries = (entries: RegisterEntry[]) => localStorage.setItem(KEY, JSON.stringify(entries));
+export const writeEntries = (entries: RegisterEntry[]) => localStorage.setItem(KEY, JSON.stringify(entries));
 
 export const nextNumber = (kind: RegisterKind, year: number, entries = listEntries()) =>
   entries.filter(e => e.kind === kind && e.year === year).reduce((max, e) => Math.max(max, e.no), 0) + 1;

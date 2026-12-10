@@ -6,8 +6,9 @@ import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import MemoField from "@/components/MemoField";
 import MemoList from "@/components/MemoList";
+import { classificationPageCss } from "@/lib/classificationPage";
 import { buddhistYear, formatMemoDate, toThaiDigits } from "@/lib/thaiDate";
-import { emptyMemo, loadDraft, memoToThaiDigits, saveDraft, DOC_TYPES, SALUTATIONS, SIGN_MODES, URGENCIES } from "@/lib/memoDraft";
+import { emptyMemo, loadDraft, memoToThaiDigits, saveDraft, CLASSIFICATIONS, DOC_TYPES, SALUTATIONS, SIGN_MODES, URGENCIES } from "@/lib/memoDraft";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useToast } from "@/hooks/use-toast";
 
@@ -94,7 +95,13 @@ const ThaiMemoForm = () => {
 
   return <div className="min-h-screen bg-gray-200 p-8 font-sarabun text-[16pt] leading-[1.35] text-black overflow-x-auto print:min-h-0 print:overflow-visible print:bg-white print:p-0">
       {/* กระดาษ A4: ขอบบน 1.5 ซ้าย 3 ขวา 2 ล่าง 2 ซม. (ตอนพิมพ์ใช้ขอบจาก @page) */}
-      <div className="mx-auto w-[21cm] min-h-[29.7cm] bg-white pt-[1.5cm] pr-[2cm] pb-[2cm] pl-[3cm] shadow-2xl print:w-auto print:min-h-0 print:p-0 print:shadow-none">
+      <div className="relative mx-auto w-[21cm] min-h-[29.7cm] bg-white pt-[1.5cm] pr-[2cm] pb-[2cm] pl-[3cm] shadow-2xl print:w-auto print:min-h-0 print:p-0 print:shadow-none">
+
+        {/* ชั้นความลับ: ตัวแดงหนา 32 pt กึ่งกลางบนและล่าง บนจอแสดงในแผ่น ตอนพิมพ์อยู่ที่ขอบกระดาษทุกหน้า */}
+        {formData.classification && <>
+            <style>{classificationPageCss(formData.classification)}</style>
+            {["top-[0.2cm]", "bottom-[0.6cm]"].map(pos => <p key={pos} className={cn("pointer-events-none absolute inset-x-0 text-center text-[32pt] font-bold leading-none text-[#e00] print:hidden", pos)}>{formData.classification}</p>)}
+          </>}
 
         <header className="relative flex h-[1.5cm] items-end justify-center">
           <img src="/garuda.png" alt="ตราครุฑ" className="absolute left-0 top-0 h-[1.5cm] w-[1.38cm] object-contain" />
@@ -179,6 +186,11 @@ const ThaiMemoForm = () => {
 
       {/* ปุ่มเมนู UI (ไม่แสดงตอนพิมพ์) */}
       <div className="fixed bottom-4 right-4 flex flex-col gap-3 print:hidden">
+        <select name="classification" aria-label="ชั้นความลับ" value={formData.classification} onChange={handleInputChange} className={cn("cursor-pointer rounded-md px-3 py-1 shadow", formData.classification ? "bg-red-600 text-white" : "bg-white")}>
+          <option value="">ไม่มีชั้นความลับ</option>
+          {CLASSIFICATIONS.map(c => <option key={c} value={c}>{c}</option>)}
+        </select>
+        {formData.classification && <p className="w-56 rounded-md bg-red-50 px-3 py-1 text-[11pt] leading-snug text-red-800 shadow">เอกสารลับจะไม่ถูกบันทึกไว้ในเครื่อง ปิดหรือรีเฟรชหน้าแล้วข้อมูลจะหาย</p>}
         <select name="docType" aria-label="แบบเอกสาร" value={formData.docType} onChange={handleInputChange} className="cursor-pointer rounded-md bg-white px-3 py-1 shadow">
           {DOC_TYPES.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
         </select>

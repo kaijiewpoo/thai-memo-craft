@@ -1,5 +1,5 @@
 import * as React from "react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { th } from "date-fns/locale";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -8,7 +8,7 @@ import MemoField from "@/components/MemoField";
 import MemoList from "@/components/MemoList";
 import { classificationPageCss } from "@/lib/classificationPage";
 import { buddhistYear, formatFullDate, formatMemoDate, FULL_MONTHS, toThaiDigits } from "@/lib/thaiDate";
-import { emptyMemo, loadDraft, memoToThaiDigits, saveDraft, isExternalType, CLASSIFICATIONS, CLOSINGS, DOC_TYPES, EXTERNAL_SALUTATIONS, SALUTATIONS, SIGN_MODES, URGENCIES } from "@/lib/memoDraft";
+import { emptyMemo, type Memo, loadDraft, memoToThaiDigits, saveDraft, isExternalType, CLASSIFICATIONS, CLOSINGS, DOC_TYPES, EXTERNAL_SALUTATIONS, SALUTATIONS, SIGN_MODES, URGENCIES } from "@/lib/memoDraft";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useToast } from "@/hooks/use-toast";
 import DocumentsDialog from "@/components/DocumentsDialog";
@@ -29,16 +29,30 @@ const DECREE_FORMS: Record<string, { word: string; issuer: string; lines: Decree
   news: { word: "ข่าว", issuer: "ชื่อส่วนราชการที่ออกข่าว", lines: ["subject", "edition"], body: ["รายละเอียดของข่าว...", "(ถ้ามี)", "(ถ้ามี)"] },
 };
 
-const ThaiMemoForm = () => {
+/**
+ * แบบองค์กร: หนังสือมาจากเซิร์ฟเวอร์ ไม่ใช้ร่างและทะเบียนในเครื่อง
+ * panel แสดงสถานะและปุ่มขั้นตอนงานแทนปุ่มของแบบบุคคล
+ */
+export type OrgFormProps = {
+  memo: Memo;
+  readOnly: boolean;
+  onChange: (memo: Memo) => void;
+  panel: ReactNode;
+};
+
+const ThaiMemoForm = ({ org }: { org?: OrgFormProps }) => {
   const {
     toast
   } = useToast();
   const [draft] = useState(loadDraft);
-  const [formData, setFormData] = useState(draft.memo);
-  const [thaiDigits, setThaiDigits] = useState(draft.thaiDigits);
+  const [formData, setFormData] = useState(org ? org.memo : draft.memo);
+  // แบบองค์กรใช้เลขไทยเสมอ
+  const [thaiDigits, setThaiDigits] = useState(org ? true : draft.thaiDigits);
+  const onOrgChange = org?.onChange;
   useEffect(() => {
-    saveDraft({ memo: formData, thaiDigits });
-  }, [formData, thaiDigits]);
+    if (onOrgChange) onOrgChange(formData);
+    else saveDraft({ memo: formData, thaiDigits });
+  }, [formData, thaiDigits, onOrgChange]);
 
   /** อ่านค่าจากช่องกรอก และแปลงเป็นเลขไทยถ้าเปิดไว้ */
   const readValue = (el: HTMLInputElement | HTMLTextAreaElement) => {
@@ -292,6 +306,7 @@ const ThaiMemoForm = () => {
 
   return <div className="min-h-screen bg-gray-200 p-8 font-sarabun text-[16pt] leading-[1.35] text-black overflow-x-auto print:min-h-0 print:overflow-visible print:bg-white print:p-0">
       {/* กระดาษ A4: ขอบบน 1.5 ซ้าย 3 ขวา 2 ล่าง 2 ซม. (ตอนพิมพ์ใช้ขอบจาก @page) */}
+      <fieldset disabled={org?.readOnly} className="contents">
       <div className="relative mx-auto w-[21cm] min-h-[29.7cm] bg-white pt-[1.5cm] pr-[2cm] pb-[2cm] pl-[3cm] shadow-2xl print:w-auto print:min-h-0 print:p-0 print:shadow-none">
 
         {/* ชั้นความลับ: ตัวแดงหนา 32 pt กึ่งกลางบนและล่าง บนจอแสดงในแผ่น ตอนพิมพ์อยู่ที่ขอบกระดาษทุกหน้า */}
@@ -548,12 +563,16 @@ const ThaiMemoForm = () => {
           </>}
       </div>
 
+      </fieldset>
+
       {/* ปุ่มเมนู UI (ไม่แสดงตอนพิมพ์) */}
-      <div className="fixed bottom-4 right-4 flex flex-col gap-3 print:hidden">
-        <select name="classification" aria-label="ชั้นความลับ" value={formData.classification} onChange={handleInputChange} className={cn("cursor-pointer rounded-md px-3 py-1 shadow", formData.classification ? "bg-red-600 text-white" : "bg-white")}>
+      <div className="fixed bottom-4 right-4 flex max-h-[calc(100vh-2rem)] flex-col gap-3 overflow-y-auto print:hidden">
+        {org?.panel}
+        <fieldset disabled={org?.readOnly} className="contents">
+        {!org && <select name="classification" aria-label="ชั้นความลับ" value={formData.classification} onChange={handleInputChange} className={cn("cursor-pointer rounded-md px-3 py-1 shadow", formData.classification ? "bg-red-600 text-white" : "bg-white")}>
           <option value="">ไม่มีชั้นความลับ</option>
           {CLASSIFICATIONS.map(c => <option key={c} value={c}>{c}</option>)}
-        </select>
+        </select>}
         {formData.classification && <p className="w-56 rounded-md bg-red-50 px-3 py-1 text-[11pt] leading-snug text-red-800 shadow">เอกสารลับจะไม่ถูกบันทึกไว้ในเครื่อง ปิดหรือรีเฟรชหน้าแล้วข้อมูลจะหาย</p>}
         <select name="docType" aria-label="แบบเอกสาร" value={formData.docType} onChange={handleInputChange} className="cursor-pointer rounded-md bg-white px-3 py-1 shadow">
           {DOC_TYPES.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
@@ -563,6 +582,8 @@ const ThaiMemoForm = () => {
           {URGENCIES.map(u => <option key={u} value={u}>{u}</option>)}
         </select>
         {formData.urgency === "ด่วนภายใน" && <input name="urgencyDeadline" aria-label="ด่วนภายในวันเวลา" value={formData.urgencyDeadline} onChange={handleInputChange} placeholder="วัน เวลา เช่น ๑๕ ธ.ค. ๖๙ ๑๐.๐๐ น." className="w-56 rounded-md bg-white px-3 py-1 shadow outline-none" />}
+        </fieldset>
+        {/* เลือกฉบับที่จะพิมพ์ได้เสมอ แม้หนังสือจะอ่านอย่างเดียว */}
         <label className="flex cursor-pointer items-center gap-2 rounded-md bg-white px-3 py-1 shadow">
           ฉบับ
           <select name="duplicateCopy" aria-label="ฉบับที่พิมพ์" value={formData.duplicateCopy} onChange={handleInputChange} className="cursor-pointer bg-transparent outline-none">
@@ -571,6 +592,7 @@ const ThaiMemoForm = () => {
             <option value="copy">สำเนา (รับรองสำเนาถูกต้อง)</option>
           </select>
         </label>
+        {!org && <>
         <label className="flex cursor-pointer items-center gap-2 rounded-md bg-white px-3 py-1 shadow">
           <input type="checkbox" checked={thaiDigits} onChange={e => handleThaiDigitsChange(e.target.checked)} />
           เลขไทย
@@ -580,6 +602,7 @@ const ThaiMemoForm = () => {
         <Button onClick={handleIssueNumber} variant="outline" className="bg-white">{sentEntry ? `ทะเบียนส่งที่ ${digits(String(sentEntry.no))}` : "ออกเลขหนังสือส่ง"}</Button>
         <Button onClick={() => { setEntries(listEntries()); setRegisterOpen(true); }} variant="outline" className="bg-white">ทะเบียนรับ-ส่ง</Button>
         <Button onClick={handleClearForm} variant="destructive">ล้างข้อมูล</Button>
+        </>}
         <Button onClick={handleEnvelope} variant="outline" className="bg-white">จ่าหน้าซอง</Button>
         <Button onClick={handlePrint} className="bg-zinc-600 hover:bg-zinc-700">พิมพ์</Button>
       </div>

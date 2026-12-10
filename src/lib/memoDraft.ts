@@ -147,6 +147,9 @@ export const emptyMemo = {
 
 export type Memo = typeof emptyMemo;
 
+/** เทียบ memo กับ JSON ที่บันทึกไว้ */
+export const sameMemoJson = (memo: Memo, json: string) => JSON.stringify(memo) === json;
+
 export type Draft = { memo: Memo; thaiDigits: boolean };
 
 const STORAGE_KEY = "thai-memo-draft";

@@ -1,0 +1,91 @@
+import PocketBase, { type RecordModel } from "pocketbase";
+
+/** ตอนพัฒนาใช้ PocketBase ที่พอร์ต 8090 ตอนใช้งานจริงหน้าเว็บมาจากเครื่องเดียวกับ PocketBase */
+export const pb = new PocketBase(import.meta.env.DEV ? "http://127.0.0.1:8090" : window.location.origin);
+pb.autoCancellation(false);
+
+export type Role = "staff" | "head" | "clerk" | "commander" | "admin";
+export const ROLE_LABELS: Record<Role, string> = {
+  staff: "เจ้าหน้าที่",
+  head: "หัวหน้าแผนก",
+  clerk: "สารบรรณกลาง",
+  commander: "ผู้บังคับบัญชา",
+  admin: "ผู้ดูแลระบบ",
+};
+
+export type Status = "draft" | "review_head" | "review_clerk" | "sign" | "signed" | "issued" | "returned";
+export const STATUS_LABELS: Record<Status, string> = {
+  draft: "ร่าง",
+  review_head: "รอหัวหน้าแผนกตรวจ",
+  review_clerk: "รอสารบรรณกลางตรวจ",
+  sign: "เสนอลงนาม",
+  signed: "ลงนามแล้ว รอออกเลข",
+  issued: "ออกเลขแล้ว",
+  returned: "ส่งกลับให้แก้",
+};
+export const STATUS_COLORS: Record<Status, string> = {
+  draft: "bg-gray-200 text-gray-800",
+  review_head: "bg-amber-100 text-amber-900",
+  review_clerk: "bg-amber-100 text-amber-900",
+  sign: "bg-blue-100 text-blue-900",
+  signed: "bg-blue-100 text-blue-900",
+  issued: "bg-green-100 text-green-900",
+  returned: "bg-red-100 text-red-900",
+};
+export const ACTION_LABELS: Record<string, string> = {
+  submit: "ส่งตรวจ",
+  approve: "ตรวจผ่าน",
+  return: "ส่งกลับให้แก้",
+  sign: "ลงนามแล้ว",
+  issue: "ออกเลขหนังสือ",
+};
+
+export type OrgUser = RecordModel & { name: string; rank: string; position: string; role: Role; department: string; email: string };
+export type HistoryItem = { at: string; by: string; name: string; action: string; from: string; to: string; note: string };
+export type OrgDoc = RecordModel & {
+  title: string;
+  memo: unknown;
+  status: Status;
+  owner: string;
+  department: string;
+  history: HistoryItem[] | null;
+  refNo: string;
+  registerNo: number;
+  updated: string;
+  expand?: { owner?: OrgUser; department?: RecordModel & { name: string } };
+};
+
+export const currentUser = () => pb.authStore.record as OrgUser | null;
+export const displayName = (u?: Pick<OrgUser, "rank" | "name"> | null) => (u ? [u.rank, u.name].filter(Boolean).join(" ") : "");
+
+/** งานที่รอผู้ใช้คนนี้ดำเนินการ (ตรงกับกติกาใน pb_hooks/workflow.pb.js) */
+export const waitingFilter = (u: OrgUser) => {
+  const mine = `(owner = "${u.id}" && (status = "draft" || status = "returned"))`;
+  if (u.role === "head") return `${mine} || (status = "review_head" && department = "${u.department}")`;
+  if (u.role === "clerk") return `${mine} || status = "review_clerk" || status = "signed"`;
+  if (u.role === "commander") return `${mine} || status = "sign"`;
+  return mine;
+};
+
+/** ปุ่มขั้นตอนงานที่ผู้ใช้กดได้ */
+export const availableActions = (u: OrgUser, d: OrgDoc): string[] => {
+  const owner = d.owner === u.id;
+  const sameDept = d.department === u.department;
+  if (owner && (d.status === "draft" || d.status === "returned")) return ["submit"];
+  if (d.status === "review_head" && u.role === "head" && sameDept) return ["approve", "return"];
+  if (d.status === "review_clerk" && u.role === "clerk") return ["approve", "return"];
+  if (d.status === "sign" && u.role === "commander") return ["sign", "return"];
+  if (d.status === "signed" && u.role === "clerk") return ["issue"];
+  return [];
+};
+
+/** ผู้ถือเรื่องแก้ไขข้อความได้ */
+export const canEdit = (u: OrgUser, d: OrgDoc) =>
+  (d.owner === u.id && (d.status === "draft" || d.status === "returned")) ||
+  (d.status === "review_head" && u.role === "head" && d.department === u.department) ||
+  (d.status === "review_clerk" && u.role === "clerk");
+
+export const errorText = (err: unknown) => {
+  const e = err as { response?: { message?: string }; message?: string };
+  return e?.response?.message || e?.message || "เกิดข้อผิดพลาด";
+};

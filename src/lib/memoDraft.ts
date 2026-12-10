@@ -11,6 +11,9 @@ export const SALUTATIONS = [
 /** ชั้นความเร็ว (ระเบียบ ทบ. ข้อ ๑๗) */
 export const URGENCIES = ["ด่วน", "ด่วนมาก", "ด่วนที่สุด", "ด่วนภายใน"];
 
+/** ชั้นความลับ ตัวแดงบนและล่างของทุกหน้า */
+export const CLASSIFICATIONS = ["ลับ", "ลับมาก", "ลับที่สุด"];
+
 /** แบบเอกสาร: หนังสือภายใน (ผนวก ก อนุผนวก ๓) หรือบันทึกแบบย่อ (อนุผนวก ๑๓ ข้อ ๔.๑) */
 export const DOC_TYPES = [
   { value: "internal", label: "หนังสือภายใน" },
@@ -28,6 +31,7 @@ export const SIGN_MODES = [
 
 export const emptyMemo = {
   docType: "internal",
+  classification: "",
   urgency: "",
   /** วันเวลาที่ต้องถึงผู้รับ เมื่อเลือก "ด่วนภายใน" */
   urgencyDeadline: "",
@@ -93,6 +97,11 @@ export const loadDraft = (): Draft => {
 
 export const saveDraft = (draft: Draft) => {
   try {
+    // เอกสารที่มีชั้นความลับต้องไม่ค้างอยู่ในเครื่อง ลบร่างที่เคยเก็บไว้ด้วย
+    if (draft.memo.classification) {
+      localStorage.removeItem(STORAGE_KEY);
+      return;
+    }
     localStorage.setItem(STORAGE_KEY, JSON.stringify(draft));
   } catch {
     // พื้นที่เต็มหรือเบราว์เซอร์ปิดการเก็บข้อมูล: ใช้ฟอร์มต่อได้ตามปกติ

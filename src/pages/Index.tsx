@@ -12,6 +12,8 @@ import { emptyMemo, loadDraft, memoToThaiDigits, saveDraft, isExternalType, CLAS
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useToast } from "@/hooks/use-toast";
 import DocumentsDialog from "@/components/DocumentsDialog";
+import RegisterDialog from "@/components/RegisterDialog";
+import { addEntry, getUnitPrefix, listEntries, nextNumber, setUnitPrefix } from "@/lib/registers";
 import { deleteDoc, getCurrentDocId, listDocs, sameMemo, saveDoc, setCurrentDocId, type SavedDoc } from "@/lib/documents";
 
 type DecreeLine = "special" | "number" | "subject" | "about" | "edition" | "year";
@@ -126,6 +128,45 @@ const ThaiMemoForm = () => {
     deleteDoc(doc.id);
     setDocs(listDocs());
     if (doc.id === currentId) setCurrentId(null);
+  };
+  // ทะเบียนรับ-ส่งส่วนตัว
+  const [entries, setEntries] = useState(listEntries);
+  const [registerOpen, setRegisterOpen] = useState(false);
+  const sentEntry = entries.find(e => e.kind === "send" && e.docId && e.docId === currentId);
+  /** ออกเลขหนังสือส่ง: ลงทะเบียนส่ง ใส่ "ที่ <รหัสหน่วย>/<เลขทะเบียนส่ง>" และวันที่ แล้วบันทึกเก็บเอกสาร */
+  const handleIssueNumber = () => {
+    if (formData.classification) {
+      toast({ title: "ออกเลขไม่ได้", description: "หนังสือที่มีชั้นความลับต้องลงทะเบียนแยกตามระเบียบ", variant: "destructive" });
+      return;
+    }
+    if (sentEntry) {
+      toast({ title: "ออกเลขแล้ว", description: `เอกสารนี้ลงทะเบียนส่งเลขที่ ${toThaiDigits(String(sentEntry.no))} แล้ว` });
+      return;
+    }
+    const typed = formData.referenceNumber.split("/")[0].trim();
+    const prefix = typed || getUnitPrefix() || (window.prompt("รหัสตัวพยัญชนะและเลขประจำส่วนราชการ (เช่น กห ๐๔๒๑)") ?? "").trim();
+    if (!prefix) return;
+    const shown = thaiDigits ? toThaiDigits(prefix) : prefix;
+    setUnitPrefix(shown);
+    const date = formData.date ?? new Date();
+    const no = nextNumber("send", buddhistYear(new Date()));
+    const memo = { ...formData, date, referenceNumber: `${shown}/${digits(String(no))}` };
+    const doc = saveDoc(memo, currentId);
+    const entry = addEntry("send", {
+      refNo: memo.referenceNumber,
+      docDate: formatDate(date, thaiDigits),
+      from: memo.signMode && memo.principalPosition ? memo.principalPosition : memo.signerPosition || memo.sealUnit || memo.orderIssuer,
+      to: memo.salutation,
+      subject: memo.subject,
+      action: "",
+      note: "",
+      docId: doc.id,
+    });
+    setFormData(memo);
+    setCurrentId(doc.id);
+    setDocs(listDocs());
+    setEntries(listEntries());
+    toast({ title: "ออกเลขหนังสือส่งแล้ว", description: `เลขทะเบียนส่ง ${digits(String(entry.no))} ที่ ${memo.referenceNumber}` });
   };
   const handleClearForm = () => {
     if (!confirmDiscard()) return;
@@ -499,9 +540,12 @@ const ThaiMemoForm = () => {
         </label>
         <Button onClick={handleSaveDoc} className="bg-blue-700 hover:bg-blue-800">บันทึกเก็บ{unsaved && " *"}</Button>
         <Button onClick={() => { setDocs(listDocs()); setDocsOpen(true); }} variant="outline" className="bg-white">เอกสารของฉัน ({docs.length})</Button>
+        <Button onClick={handleIssueNumber} variant="outline" className="bg-white">{sentEntry ? `ทะเบียนส่งที่ ${digits(String(sentEntry.no))}` : "ออกเลขหนังสือส่ง"}</Button>
+        <Button onClick={() => { setEntries(listEntries()); setRegisterOpen(true); }} variant="outline" className="bg-white">ทะเบียนรับ-ส่ง</Button>
         <Button onClick={handleClearForm} variant="destructive">ล้างข้อมูล</Button>
         <Button onClick={handlePrint} className="bg-zinc-600 hover:bg-zinc-700">พิมพ์</Button>
       </div>
+      <RegisterDialog open={registerOpen} onOpenChange={setRegisterOpen} entries={entries} onChanged={() => setEntries(listEntries())} thaiDigits={thaiDigits} />
       <DocumentsDialog open={docsOpen} onOpenChange={setDocsOpen} docs={docs} currentId={currentId} onOpenDoc={handleOpenDoc} onCopyDoc={handleCopyDoc} onDeleteDoc={handleDeleteDoc} />
     </div>;
 };

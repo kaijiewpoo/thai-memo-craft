@@ -7,7 +7,7 @@ import { Calendar } from "@/components/ui/calendar";
 import MemoField from "@/components/MemoField";
 import MemoList from "@/components/MemoList";
 import { buddhistYear, formatMemoDate, toThaiDigits } from "@/lib/thaiDate";
-import { emptyMemo, loadDraft, memoToThaiDigits, saveDraft, SALUTATIONS, SIGN_MODES, URGENCIES } from "@/lib/memoDraft";
+import { emptyMemo, loadDraft, memoToThaiDigits, saveDraft, DOC_TYPES, SALUTATIONS, SIGN_MODES, URGENCIES } from "@/lib/memoDraft";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useToast } from "@/hooks/use-toast";
 
@@ -78,6 +78,19 @@ const ThaiMemoForm = () => {
   const dotted = "flex-1 ml-2 border-b border-dotted border-black";
   const isOrder = formData.signMode === "รับคำสั่ง";
   const isActing = formData.signMode !== "" && !isOrder;
+  const isNote = formData.docType === "note";
+  const datePicker = <Popover>
+      <PopoverTrigger asChild>
+        <button id="date" type="button" aria-label="วันที่" className={cn("block w-full", isNote ? "text-center" : "text-left")}>
+          {formData.date ? formatMemoDate(formData.date, thaiDigits) : <span className="italic text-gray-400/80 print:invisible">วัน เดือน ปี</span>}
+        </button>
+      </PopoverTrigger>
+      <PopoverContent className="w-auto p-0 print:hidden">
+        <Calendar mode="single" selected={formData.date} onSelect={handleDateChange} initialFocus locale={th} formatters={{
+        formatCaption: month => `${th.localize?.month(month.getMonth() as 0)} ${buddhistYear(month)}`
+      }} />
+      </PopoverContent>
+    </Popover>;
 
   return <div className="min-h-screen bg-gray-200 p-8 font-sarabun text-[16pt] leading-[1.35] text-black overflow-x-auto print:min-h-0 print:overflow-visible print:bg-white print:p-0">
       {/* กระดาษ A4: ขอบบน 1.5 ซ้าย 3 ขวา 2 ล่าง 2 ซม. (ตอนพิมพ์ใช้ขอบจาก @page) */}
@@ -87,6 +100,8 @@ const ThaiMemoForm = () => {
           <img src="/garuda.png" alt="ตราครุฑ" className="absolute left-0 top-0 h-[1.5cm] w-[1.38cm] object-contain" />
           {/* ชั้นความเร็ว: ตัวแดง หนา 32 pt ด้านบนถัดจากครุฑ */}
           {formData.urgency && <p className="absolute left-[1.8cm] top-0 text-[32pt] font-bold leading-none text-[#e00] [print-color-adjust:exact]">{formData.urgency}</p>}
+          {/* ด่วนภายใน: ระบุวันเวลาที่ต้องถึงผู้รับ มุมขวาบน */}
+          {formData.urgency === "ด่วนภายใน" && formData.urgencyDeadline && <p className="absolute right-0 top-0 whitespace-nowrap text-[18pt] font-bold leading-tight text-[#e00] [print-color-adjust:exact]">{formData.urgencyDeadline}</p>}
           <h1 className="text-[29pt] font-bold leading-none">บันทึกข้อความ</h1>
         </header>
 
@@ -97,29 +112,17 @@ const ThaiMemoForm = () => {
               <MemoField id="department" name="department" value={formData.department} onChange={handleInputChange} className={dotted} placeholder="หน่วย (หน่วยเจ้าของเรื่อง โทร. ...)" />
             </div>
 
-            <div className="grid grid-cols-2 items-end">
-              <div className="flex items-end">
-                <label htmlFor="referenceNumber" className={headLabel}>ที่</label>
-                <MemoField id="referenceNumber" name="referenceNumber" value={formData.referenceNumber} onChange={handleInputChange} className={dotted} placeholder="กห ..../...." />
-              </div>
-              <div className="flex items-end">
-                <label htmlFor="date" className={headLabel}>วันที่</label>
-                <div className={dotted}>
-                  <Popover>
-                    <PopoverTrigger asChild>
-                      <button id="date" type="button" className="block w-full text-left">
-                        {formData.date ? formatMemoDate(formData.date, thaiDigits) : <span className="italic text-gray-400/80 print:invisible">วัน เดือน ปี</span>}
-                      </button>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0">
-                      <Calendar mode="single" selected={formData.date} onSelect={handleDateChange} initialFocus locale={th} formatters={{
-                      formatCaption: month => `${th.localize?.month(month.getMonth() as 0)} ${buddhistYear(month)}`
-                    }} />
-                    </PopoverContent>
-                  </Popover>
+            {/* บันทึกแบบย่อมีเฉพาะส่วนราชการกับเรื่อง วันที่ย้ายไปท้ายบันทึก */}
+            {!isNote && <div className="grid grid-cols-2 items-end">
+                <div className="flex items-end">
+                  <label htmlFor="referenceNumber" className={headLabel}>ที่</label>
+                  <MemoField id="referenceNumber" name="referenceNumber" value={formData.referenceNumber} onChange={handleInputChange} className={dotted} placeholder="กห ..../...." />
                 </div>
-              </div>
-            </div>
+                <div className="flex items-end">
+                  <label htmlFor="date" className={headLabel}>วันที่</label>
+                  <div className={dotted}>{datePicker}</div>
+                </div>
+              </div>}
 
             <div className="flex items-end">
               <label htmlFor="subject" className={headLabel}>เรื่อง</label>
@@ -135,8 +138,11 @@ const ThaiMemoForm = () => {
             <MemoField id="salutation" name="salutation" value={formData.salutation} onChange={handleInputChange} className="ml-2 flex-1" placeholder="กรอกข้อมูล" />
           </div>
 
-          <MemoList label="อ้างถึง" {...listProps("referenceTo")} />
-          <MemoList label="สิ่งที่ส่งมาด้วย" {...listProps("attachments")} />
+          {/* บันทึกปกติไม่มีอ้างถึงและสิ่งที่ส่งมาด้วย ให้กล่าวไว้ในเนื้อความ */}
+          {!isNote && <>
+              <MemoList label="อ้างถึง" {...listProps("referenceTo")} />
+              <MemoList label="สิ่งที่ส่งมาด้วย" {...listProps("attachments")} />
+            </>}
 
           <MemoField indent name="reason" aria-label="ภาคเหตุ" value={formData.reason} onChange={handleInputChange} className="mt-[6pt]" placeholder="ภาคเหตุ..." />
           <MemoField indent name="objective" aria-label="ภาคความประสงค์" value={formData.objective} onChange={handleInputChange} className="mt-[6pt]" placeholder="ภาคความประสงค์..." />
@@ -166,16 +172,21 @@ const ThaiMemoForm = () => {
                 <p className="hidden print:block">{formData.signerPosition} {formData.signMode}</p>
                 <MemoField name="principalPosition" aria-label="ตำแหน่งที่ลงแทน" value={formData.principalPosition} onChange={handleInputChange} className="[&_textarea]:text-center" placeholder="ตำแหน่งที่ลงแทน" />
               </>}
+            {isNote && datePicker}
           </div>
         </main>
       </div>
 
       {/* ปุ่มเมนู UI (ไม่แสดงตอนพิมพ์) */}
       <div className="fixed bottom-4 right-4 flex flex-col gap-3 print:hidden">
+        <select name="docType" aria-label="แบบเอกสาร" value={formData.docType} onChange={handleInputChange} className="cursor-pointer rounded-md bg-white px-3 py-1 shadow">
+          {DOC_TYPES.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+        </select>
         <select name="urgency" aria-label="ชั้นความเร็ว" value={formData.urgency} onChange={handleInputChange} className="cursor-pointer rounded-md bg-white px-3 py-1 shadow">
           <option value="">ไม่มีชั้นความเร็ว</option>
           {URGENCIES.map(u => <option key={u} value={u}>{u}</option>)}
         </select>
+        {formData.urgency === "ด่วนภายใน" && <input name="urgencyDeadline" aria-label="ด่วนภายในวันเวลา" value={formData.urgencyDeadline} onChange={handleInputChange} placeholder="วัน เวลา เช่น ๑๕ ธ.ค. ๖๙ ๑๐.๐๐ น." className="w-56 rounded-md bg-white px-3 py-1 shadow outline-none" />}
         <label className="flex cursor-pointer items-center gap-2 rounded-md bg-white px-3 py-1 shadow">
           <input type="checkbox" checked={thaiDigits} onChange={e => handleThaiDigitsChange(e.target.checked)} />
           เลขไทย

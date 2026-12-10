@@ -9,7 +9,13 @@ export const SALUTATIONS = [
 ];
 
 /** ชั้นความเร็ว (ระเบียบ ทบ. ข้อ ๑๗) */
-export const URGENCIES = ["ด่วน", "ด่วนมาก", "ด่วนที่สุด"];
+export const URGENCIES = ["ด่วน", "ด่วนมาก", "ด่วนที่สุด", "ด่วนภายใน"];
+
+/** แบบเอกสาร: หนังสือภายใน (ผนวก ก อนุผนวก ๓) หรือบันทึกแบบย่อ (อนุผนวก ๑๓ ข้อ ๔.๑) */
+export const DOC_TYPES = [
+  { value: "internal", label: "หนังสือภายใน" },
+  { value: "note", label: "บันทึก (แบบย่อ)" },
+];
 
 /** การลงชื่อแทน (ระเบียบ ทบ. ผนวก ฉ ข้อ ๔–๖) ค่าว่างคือลงชื่อเอง */
 export const SIGN_MODES = [
@@ -21,7 +27,10 @@ export const SIGN_MODES = [
 ];
 
 export const emptyMemo = {
+  docType: "internal",
   urgency: "",
+  /** วันเวลาที่ต้องถึงผู้รับ เมื่อเลือก "ด่วนภายใน" */
+  urgencyDeadline: "",
   department: "",
   referenceNumber: "",
   date: undefined as Date | undefined,

@@ -9,6 +9,16 @@
  * POST /api/org/setup  { email, password, name, rank, position, department, unitName, unitPrefix }
  */
 
+// ไม่ใช้หน้าติดตั้งของ PocketBase (หน้าสร้าง superuser ที่เด้งขึ้นมาเองตอนเปิดครั้งแรก)
+// เพราะหน้าตั้งค่าครั้งแรกของแอปสร้าง superuser ให้อยู่แล้ว
+$app.onServe().bindFunc((e) => {
+  e.installerFunc = null;
+  if ($app.countRecords("users") === 0) {
+    console.log("ยังไม่ได้ตั้งค่าระบบ: เปิด http://localhost:8090 ที่เครื่องนี้เพื่อตั้งค่าครั้งแรก");
+  }
+  e.next();
+});
+
 routerAdd("GET", "/api/org/setup", (e) => {
   const ip = e.realIP();
   const local = ip === "127.0.0.1" || ip === "::1";
@@ -48,7 +58,7 @@ routerAdd("POST", "/api/org/setup", (e) => {
     u.set("role", "admin");
     txApp.save(u);
 
-    // PocketBase สร้างบัญชีชั่วคราว __pbinstaller... ไว้สำหรับลิงก์ติดตั้งในหน้าต่าง ลบทิ้งเมื่อมีผู้ดูแลจริงแล้ว
+    // ยังไม่มี superuser จริง (มีแต่บัญชีชั่วคราว __pbinstaller... จากรุ่นก่อนที่ยังเปิดหน้าติดตั้งของ PocketBase หรือไม่มีเลย)
     const supers = txApp.findRecordsByFilter("_superusers", "id != ''", "", 100, 0);
     if (supers.every((r) => r.getString("email").indexOf("__pbinstaller") === 0)) {
       const su = new Record(txApp.findCollectionByNameOrId("_superusers"));

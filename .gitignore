@@ -22,3 +22,10 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# PocketBase (แบบองค์กร): ตัวโปรแกรม ข้อมูล และหน้าเว็บที่ build แล้ว ไม่เก็บใน git
+server/pocketbase.exe
+server/pocketbase
+server/pb_data
+server/pb_public
+server/backups

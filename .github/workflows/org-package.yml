@@ -1,0 +1,40 @@
+name: Build org package
+
+# ชุดติดตั้งแบบองค์กรสำหรับ Windows: pocketbase.exe + หน้าเว็บ + migrations + hooks + start.bat
+on:
+  push:
+    branches: [main]
+    paths: ["server/**", "src/**", "public/**", "package.json", "package-lock.json", ".github/workflows/org-package.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PB_VERSION: 0.40.6
+  PB_SHA256: 33a2a1d255cadded77346fc7f5de37dca21ba4bad0d9cae0235a50b3b703d6d9
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run build:org
+      - name: Download PocketBase
+        run: |
+          curl -sSL -o pb.zip "https://github.com/pocketbase/pocketbase/releases/download/v${PB_VERSION}/pocketbase_${PB_VERSION}_windows_amd64.zip"
+          echo "${PB_SHA256}  pb.zip" | sha256sum -c -
+          unzip -o pb.zip pocketbase.exe -d server
+      - name: Assemble
+        run: |
+          mkdir -p package
+          cp -r server/pocketbase.exe server/pb_public server/pb_migrations server/pb_hooks server/start.bat server/README.md package/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: thai-memo-org-windows
+          path: package

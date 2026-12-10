@@ -1,0 +1,47 @@
+import { useEffect, useState } from "react";
+import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { currentUser, displayName, pb, ROLE_LABELS, type OrgUser } from "@/org/pb";
+import LoginPage from "@/org/LoginPage";
+import InboxPage from "@/org/InboxPage";
+import DocPage from "@/org/DocPage";
+import RegisterPage from "@/org/RegisterPage";
+
+const NavBar = ({ user }: { user: OrgUser }) => {
+  const { pathname } = useLocation();
+  const link = (to: string, label: string) => <Link to={to} className={cn("rounded px-3 py-1 hover:bg-white/15", pathname === to && "bg-white/20")}>{label}</Link>;
+  return <header className="flex flex-wrap items-center gap-2 bg-[#4b2a85] px-4 py-2 text-[15pt] text-white">
+      <span className="mr-4 font-bold">ระบบงานสารบรรณ กองการศึกษา</span>
+      {link("/", "กล่องงาน")}
+      {link("/register", "ทะเบียนกลาง")}
+      <span className="ml-auto text-[13pt]">{displayName(user)} · {ROLE_LABELS[user.role] ?? user.role}</span>
+      <Button size="sm" variant="secondary" onClick={() => pb.authStore.clear()}>ออกจากระบบ</Button>
+    </header>;
+};
+
+const Shell = ({ user, children }: { user: OrgUser; children: React.ReactNode }) => <div className="min-h-screen bg-gray-100 font-sarabun text-[15pt]">
+    <NavBar user={user} />
+    <main className="mx-auto max-w-6xl p-4">{children}</main>
+  </div>;
+
+/** แบบองค์กร: ต้องล็อกอิน ข้อมูลอยู่ที่ PocketBase ของหน่วย */
+const OrgApp = () => {
+  const [user, setUser] = useState(currentUser);
+  useEffect(() => pb.authStore.onChange(() => setUser(currentUser())), []);
+  // ต่ออายุการล็อกอิน และอ่านบทบาทล่าสุด
+  useEffect(() => {
+    if (pb.authStore.isValid) pb.collection("users").authRefresh().catch(() => pb.authStore.clear());
+  }, []);
+  if (!user) return <LoginPage />;
+  return <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Shell user={user}><InboxPage user={user} /></Shell>} />
+        <Route path="/register" element={<Shell user={user}><RegisterPage user={user} /></Shell>} />
+        <Route path="/doc/:id" element={<DocPage user={user} />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </BrowserRouter>;
+};
+
+export default OrgApp;

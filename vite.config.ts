@@ -4,16 +4,18 @@ import path from "path";
 
 // https://vitejs.dev/config/
 // GitHub Pages serves the app under /thai-memo-craft/ (set by the deploy workflow)
-export default defineConfig({
+// แบบองค์กร: `--mode org` อ่าน .env.org แล้ว build ลง server/pb_public ให้ PocketBase เสิร์ฟ
+export default defineConfig(({ mode }) => ({
   base: process.env.BASE_PATH || "/",
   server: {
     host: "::",
-    port: 8080,
+    port: mode === "org" ? 8081 : 8080,
   },
+  build: mode === "org" ? { outDir: "server/pb_public", emptyOutDir: true } : undefined,
   plugins: [react()],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
     },
   },
-});
+}));

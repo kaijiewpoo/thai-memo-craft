@@ -40,6 +40,10 @@ export const DOC_TYPES = [
   { value: "seal", label: "หนังสือประทับตรา" },
   { value: "order", label: "คำสั่งทั่วไป" },
   { value: "order-special", label: "คำสั่งเฉพาะ" },
+  { value: "regulation", label: "ระเบียบ" },
+  { value: "announcement", label: "ประกาศ" },
+  { value: "statement", label: "แถลงการณ์" },
+  { value: "news", label: "ข่าว" },
 ];
 
 export const isExternalType = (docType: string) => docType === "external" || docType === "external-mod";
@@ -83,6 +87,8 @@ export const emptyMemo = {
   sealUnit: "",
   /** คำสั่ง: ชื่อเต็มส่วนราชการหรือตำแหน่งผู้มีอำนาจออกคำสั่ง ต่อจากคำว่า "คำสั่ง" */
   orderIssuer: "",
+  /** ระเบียบ แถลงการณ์ ข่าว: ฉบับที่ (ถ้ามี) */
+  edition: "",
   /** คำสั่ง: ข้อความต่อจาก "ทั้งนี้ ตั้งแต่" */
   effectiveFrom: "",
   /** คำสั่ง: "1" เว้นเลขวันที่ใน "สั่ง ณ วันที่" ไว้เขียนด้วยมือ */

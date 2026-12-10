@@ -126,6 +126,7 @@ const ThaiMemoForm = () => {
   };
   const digits = (text: string) => thaiDigits ? toThaiDigits(text) : text;
   const isDuplicate = formData.duplicateCopy === "1";
+  const isCopy = formData.duplicateCopy === "copy";
   // สำเนาคู่ฉบับ: ผู้ร่าง ผู้พิมพ์/ทาน และผู้ตรวจ ลงลายมือชื่อและวันที่ ขอบล่างด้านขวา เดือนปีตามวันที่หนังสือ
   const reviewMonth = formData.date ? formatMemoDate(formData.date, thaiDigits).replace(/^\S+\s+/, "") : "";
   const reviewRows: [string, string][] = [
@@ -177,6 +178,8 @@ const ThaiMemoForm = () => {
 
         {/* สำเนาคู่ฉบับ: มียติภังค์หน้าหลัง เว้นวรรค ๑ เคาะ อยู่ใต้ชั้นความลับ เหนือชั้นความเร็ว */}
         {isDuplicate && <p className="mb-[6pt] text-center">- สำเนาคู่ฉบับ -</p>}
+        {/* สำเนา: คำว่า สำเนา ในวงเล็บไม่เว้นวรรค กึ่งกลางเหนือบรรทัดแรก */}
+        {isCopy && <p className="mb-[6pt] text-center">(สำเนา)</p>}
 
         {bigGaruda ? <header className="relative flex h-[3cm] justify-center">
             {/* ครุฑสูง ๓ กว้าง ๒.๗ ซม. กึ่งกลาง */}
@@ -403,6 +406,19 @@ const ThaiMemoForm = () => {
                 {reviewRows.map(([role, title], i) => <p key={i} className="whitespace-nowrap">{"..................."}{role}{"..........."}{reviewMonth} ({title})</p>)}
               </div>
             </div>}
+          {/* สำเนา: รับรองความถูกต้องที่ขอบล่าง ลงลายมือชื่อ ชื่อตัวบรรจง ตำแหน่ง และวันที่รับรอง */}
+          {isCopy && <div className="mt-[1.35em] w-1/2 break-inside-avoid text-center">
+              <p>สำเนาถูกต้อง</p>
+              <input name="certifierPrefix" aria-label="ยศผู้รับรองสำเนา" value={formData.certifierPrefix} onChange={handleInputChange} placeholder="ยศ" className="mt-[1.35em] block w-24 bg-transparent outline-none placeholder:italic placeholder:text-gray-400/80 focus:bg-blue-50 print:placeholder:text-transparent" />
+              <div className="flex items-baseline justify-center print:hidden">
+                <span>(</span>
+                <MemoField name="certifierName" aria-label="ชื่อผู้รับรองสำเนา" value={formData.certifierName} onChange={handleInputChange} className="w-3/4 [&_textarea]:text-center" placeholder="ชื่อ  สกุล" />
+                <span>)</span>
+              </div>
+              <p className="hidden whitespace-pre-wrap print:block">({formData.certifierName})</p>
+              <MemoField name="certifierPosition" aria-label="ตำแหน่งผู้รับรองสำเนา" value={formData.certifierPosition} onChange={handleInputChange} className="[&_textarea]:text-center" placeholder="ตำแหน่ง" />
+              <MemoField name="certifyDate" aria-label="วันที่รับรองสำเนา" value={formData.certifyDate} onChange={handleInputChange} className="[&_textarea]:text-center" placeholder="วัน เดือน ปี ที่รับรอง" />
+            </div>}
         </main>
       </div>
 
@@ -422,8 +438,12 @@ const ThaiMemoForm = () => {
         </select>
         {formData.urgency === "ด่วนภายใน" && <input name="urgencyDeadline" aria-label="ด่วนภายในวันเวลา" value={formData.urgencyDeadline} onChange={handleInputChange} placeholder="วัน เวลา เช่น ๑๕ ธ.ค. ๖๙ ๑๐.๐๐ น." className="w-56 rounded-md bg-white px-3 py-1 shadow outline-none" />}
         <label className="flex cursor-pointer items-center gap-2 rounded-md bg-white px-3 py-1 shadow">
-          <input type="checkbox" checked={isDuplicate} onChange={e => setFormData(prev => ({ ...prev, duplicateCopy: e.target.checked ? "1" : "" }))} />
-          สำเนาคู่ฉบับ
+          ฉบับ
+          <select name="duplicateCopy" aria-label="ฉบับที่พิมพ์" value={formData.duplicateCopy} onChange={handleInputChange} className="cursor-pointer bg-transparent outline-none">
+            <option value="">ต้นฉบับ</option>
+            <option value="1">สำเนาคู่ฉบับ</option>
+            <option value="copy">สำเนา (รับรองสำเนาถูกต้อง)</option>
+          </select>
         </label>
         <label className="flex cursor-pointer items-center gap-2 rounded-md bg-white px-3 py-1 shadow">
           <input type="checkbox" checked={thaiDigits} onChange={e => handleThaiDigitsChange(e.target.checked)} />

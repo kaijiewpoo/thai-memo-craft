@@ -6,20 +6,22 @@ type MemoFieldProps = Omit<React.TextareaHTMLAttributes<HTMLTextAreaElement>, "v
   value: string;
   /** ย่อหน้าแรกของทุกบรรทัด 2.5 ซม. สำหรับเนื้อความ หัวข้อย่อยย่อหน้าลดหลั่นตามระดับ */
   indent?: boolean;
+  /** กด Enter แล้วขึ้นเลขข้อถัดไป (ช่องเนื้อความที่มี indent ทำเสมอ) */
+  numbered?: boolean;
 };
 
 /**
  * ช่องกรอกที่สูงตามข้อความ ตอนพิมพ์จะแสดงเป็นข้อความธรรมดา
  * เพื่อให้ขึ้นหน้าใหม่ได้โดยไม่ถูกตัด
  */
-const MemoField = ({ value, indent, className, onKeyDown, ...props }: MemoFieldProps) => {
+const MemoField = ({ value, indent, numbered, className, onKeyDown, ...props }: MemoFieldProps) => {
   const ref = React.useRef<HTMLTextAreaElement>(null);
 
   // กด Enter ท้ายบรรทัดที่ขึ้นต้นด้วยเลขหัวข้อ จะขึ้นเลขข้อถัดไปให้ ถ้าข้อนั้นว่างจะลบเลขออก
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     onKeyDown?.(e);
     const el = e.currentTarget;
-    if (!indent || e.defaultPrevented || e.key !== "Enter" || e.shiftKey || e.nativeEvent.isComposing) return;
+    if (!(indent || numbered) || e.defaultPrevented || e.key !== "Enter" || e.shiftKey || e.nativeEvent.isComposing) return;
     if (el.selectionStart !== el.selectionEnd) return;
     const pos = el.selectionStart;
     const lineStart = el.value.lastIndexOf("\n", pos - 1) + 1;

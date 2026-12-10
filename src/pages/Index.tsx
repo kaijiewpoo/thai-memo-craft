@@ -109,8 +109,14 @@ const ThaiMemoForm = () => {
   const isNews = formData.docType === "news";
   // แถลงการณ์และข่าว: ลงชื่อส่วนราชการที่ออกและวันที่แทนการลงลายมือชื่อ
   const unitSigned = formData.docType === "statement" || isNews;
+  const isCertificate = formData.docType === "certificate";
+  const isMinutes = formData.docType === "minutes";
+  // แบบที่ไม่มีคำขึ้นต้น อ้างถึง และสิ่งที่ส่งมาด้วย
+  const noSalutation = isDecree || isCertificate || isMinutes;
+  // บรรทัด "... ณ วันที่" ก่อนลงชื่อ
+  const dateWord = decree?.dateWord ?? (isCertificate ? "ให้ไว้" : undefined);
   // แบบที่ใช้กระดาษตราครุฑ: ครุฑ ๓ ซม. กึ่งกลาง
-  const bigGaruda = isExternal || isSeal || isDecree && !isNews;
+  const bigGaruda = isExternal || isSeal || isCertificate || isDecree && !isNews;
   // หนังสือภายใน บันทึก และภายนอกที่ใช้ภายใน กห. ใช้เดือนย่อ แบบอื่นใช้เดือนเต็ม ปี ๔ หลัก
   const formatDate = isExternal && formData.docType !== "external" || formData.docType === "internal" || isNote ? formatMemoDate : formatFullDate;
   const contactPlaceholder: Record<string, string> = {
@@ -129,7 +135,7 @@ const ThaiMemoForm = () => {
     return digits(text);
   };
   // บรรทัดหัวเรื่องกึ่งกลาง: บนจอเป็นช่องกรอก ตอนพิมพ์เป็นข้อความ
-  const centered = (label: string, name: "orderIssuer" | "referenceNumber" | "subject" | "edition", aria: string, placeholder: string, printed?: string) => <>
+  const centered = (label: string, name: "orderIssuer" | "referenceNumber" | "subject" | "edition" | "meetingPlace", aria: string, placeholder: string, printed?: string) => <>
       <div className="flex justify-center print:hidden">
         <span className="shrink-0">{label}</span>
         <MemoField name={name} aria-label={aria} value={formData[name]} onChange={handleInputChange} className="ml-2 w-[9cm]" placeholder={placeholder} />
@@ -168,7 +174,7 @@ const ThaiMemoForm = () => {
             {formData.urgency && <p className={cn("absolute text-[32pt] font-bold leading-none text-[#e00] [print-color-adjust:exact]", bigGaruda ? "bottom-0 left-0" : "left-[1.8cm] top-0")}>{formData.urgency}</p>}
             {/* ด่วนภายใน: ระบุวันเวลาที่ต้องถึงผู้รับ มุมขวาบน */}
             {formData.urgency === "ด่วนภายใน" && formData.urgencyDeadline && <p className="absolute right-0 top-0 whitespace-nowrap text-[18pt] font-bold leading-tight text-[#e00] [print-color-adjust:exact]">{formData.urgencyDeadline}</p>}
-          </header> : isPlainNote || isNews ? formData.urgency && <p className="text-[32pt] font-bold leading-none text-[#e00] [print-color-adjust:exact]">{formData.urgency}{formData.urgency === "ด่วนภายใน" && formData.urgencyDeadline && <span className="ml-4 text-[18pt]">{formData.urgencyDeadline}</span>}</p> : <header className="relative flex h-[1.5cm] items-end justify-center">
+          </header> : isPlainNote || isNews || isMinutes ? formData.urgency && <p className="text-[32pt] font-bold leading-none text-[#e00] [print-color-adjust:exact]">{formData.urgency}{formData.urgency === "ด่วนภายใน" && formData.urgencyDeadline && <span className="ml-4 text-[18pt]">{formData.urgencyDeadline}</span>}</p> : <header className="relative flex h-[1.5cm] items-end justify-center">
             <img src="/garuda.png" alt="ตราครุฑ" className="absolute left-0 top-0 h-[1.5cm] w-[1.38cm] object-contain" />
             {/* ชั้นความเร็ว: ตัวแดง หนา 32 pt */}
             {formData.urgency && <p className={cn("absolute text-[32pt] font-bold leading-none text-[#e00] [print-color-adjust:exact]", bigGaruda ? "bottom-0 left-0" : "left-[1.8cm] top-0")}>{formData.urgency}</p>}
@@ -177,11 +183,28 @@ const ThaiMemoForm = () => {
             <h1 className="text-[29pt] font-bold leading-none">บันทึกข้อความ</h1>
           </header>}
 
-        {/* ข่าว: ไม่มีครุฑ เริ่มบรรทัดแรกห่างขอบบน ๔.๕ ซม. */}
-        {isNews && <div className="h-[3cm]" />}
+        {/* ข่าวและรายงานการประชุม: ไม่มีครุฑ เริ่มบรรทัดแรกห่างขอบบน ๔.๕ ซม. */}
+        {(isNews || isMinutes) && <div className="h-[3cm]" />}
 
         <main>
-          {decree ? <div className={cn("text-center", !isNews && "mt-[1.35em]")}>
+          {isMinutes ? <>
+              {/* รายงานการประชุม (ผนวก ก อนุผนวก ๑๒): ชื่อการประชุม ครั้งที่ เมื่อ ณ อยู่กึ่งกลาง */}
+              <div className="text-center">
+                {centered("รายงานการประชุม", "orderIssuer", "ชื่อคณะที่ประชุม", " ชื่อคณะที่ประชุม หรือชื่อการประชุม")}
+                {centered("ครั้งที่ ", "edition", "ครั้งที่", "๑/๒๕๖๙")}
+                <div className="mt-[1.35em] flex justify-center gap-1">
+                  <span className="shrink-0">เมื่อวันที่</span>
+                  <div>{datePicker}</div>
+                </div>
+                {centered("ณ ", "meetingPlace", "สถานที่ประชุม", "สถานที่ประชุม")}
+              </div>
+              <p className="mt-[6pt]">ผู้มาประชุม</p>
+              <MemoField numbered name="attendees" aria-label="ผู้มาประชุม" value={formData.attendees} onChange={handleInputChange} placeholder={"๑.  ยศ ชื่อ  สกุล  ตำแหน่ง /ประธาน\n(กด Enter ท้ายบรรทัดเพื่อขึ้นคนถัดไป)"} />
+              {([["absentees", "ผู้ไม่มาประชุม", "(ถ้ามี) ชื่อ ตำแหน่ง /เหตุผล"], ["participants", "ผู้เข้าร่วมประชุม", "(ถ้ามี) ชื่อ ตำแหน่ง"], ["meetingStart", "เริ่มประชุมเวลา", "เช่น ๐๙๐๐"]] as const).map(([name, label, ph]) => <div key={name} className={cn("mt-[6pt] flex items-start", !formData[name] && name !== "meetingStart" && "print:hidden")}>
+                  <span className="shrink-0">{label}</span>
+                  <MemoField name={name} aria-label={label} value={formData[name]} onChange={handleInputChange} className="ml-2 flex-1" placeholder={ph} />
+                </div>)}
+            </> : decree ? <div className={cn("text-center", !isNews && "mt-[1.35em]")}>
               {/* หัวเรื่องกึ่งกลาง ตามผนวก ก อนุผนวก ๕–๑๐ */}
               {centered(decree.word, "orderIssuer", `ผู้ออก${decree.word}`, decree.issuer)}
               {decree.lines.map(line => <React.Fragment key={line}>
@@ -196,9 +219,11 @@ const ThaiMemoForm = () => {
               {/* ที่ อยู่ซ้าย ส่วนราชการเจ้าของหนังสือและที่ตั้งอยู่ขวา วันที่อยู่ใต้ที่ตั้ง (หนังสือประทับตราไม่มีที่ตั้งและวันที่ตรงนี้) */}
               <div className="mt-[6pt] grid grid-cols-[1fr_7cm] gap-x-4">
                 <div className="flex items-start">
-                  <label htmlFor="referenceNumber" className="shrink-0">ที่</label>
-                  <MemoField id="referenceNumber" name="referenceNumber" value={formData.referenceNumber} onChange={handleInputChange} className="ml-2 flex-1" placeholder="กห ..../...." />
+                  {/* หนังสือรับรองใช้ "เลขที่ ๒๕/๒๕๖๙" หรือเลขหนังสือแบบปกติ "ที่ กห ..." */}
+                  <label htmlFor="referenceNumber" className="shrink-0">{isCertificate && !/^\s*กห/.test(formData.referenceNumber) ? "เลขที่" : "ที่"}</label>
+                  <MemoField id="referenceNumber" name="referenceNumber" value={formData.referenceNumber} onChange={handleInputChange} className="ml-2 flex-1" placeholder={isCertificate ? "เลข/ปี หรือ กห ..../...." : "กห ..../...."} />
                 </div>
+                {isCertificate && <MemoField name="ownerAddress" aria-label="ส่วนราชการเจ้าของหนังสือและที่ตั้ง" value={formData.ownerAddress} onChange={handleInputChange} placeholder={"ส่วนราชการเจ้าของหนังสือ\nที่ตั้ง (ถ้ามี)"} />}
                 {isExternal && <>
                     <MemoField name="ownerAddress" aria-label="ส่วนราชการเจ้าของหนังสือและที่ตั้ง" value={formData.ownerAddress} onChange={handleInputChange} placeholder={"ส่วนราชการเจ้าของหนังสือ\nที่ตั้ง"} />
                     <div className="col-start-2 mt-[6pt]">{datePicker}</div>
@@ -236,7 +261,7 @@ const ThaiMemoForm = () => {
           {isSeal ? <div className="mt-[6pt] flex items-start">
               <label htmlFor="salutation" className="shrink-0">ถึง</label>
               <MemoField id="salutation" name="salutation" value={formData.salutation} onChange={handleInputChange} className="ml-2 flex-1" placeholder="ส่วนราชการ หน่วยงาน หรือบุคคลผู้รับ" />
-            </div> : !isDecree && <div className="mt-[6pt] flex items-start">
+            </div> : !noSalutation && <div className="mt-[6pt] flex items-start">
               <select name="salutationWord" aria-label="คำขึ้นต้น" value={formData.salutationWord} onChange={handleInputChange} className="shrink-0 cursor-pointer bg-transparent outline-none focus:bg-blue-50 print:hidden">
                 {salutations.map(({ word, use }) => <option key={word} value={word} title={use}>{word}</option>)}
               </select>
@@ -245,15 +270,15 @@ const ThaiMemoForm = () => {
             </div>}
 
           {/* อ้างถึงและสิ่งที่ส่งมาด้วยมีเฉพาะหนังสือภายในและภายนอก บันทึกให้กล่าวไว้ในเนื้อความ */}
-          {!isNote && !isSeal && !isDecree && <>
+          {!isNote && !isSeal && !noSalutation && <>
               <MemoList label="อ้างถึง" {...listProps("referenceTo")} />
               <MemoList label="สิ่งที่ส่งมาด้วย" {...listProps("attachments")} />
             </>}
 
-          <div className={cn(isSeal && "mt-[1.35em]")}>
-            <MemoField indent name="reason" aria-label="ภาคเหตุ" value={formData.reason} onChange={handleInputChange} className="mt-[6pt]" placeholder={decree?.body[0] ?? (isSeal ? "ข้อความ..." : "ภาคเหตุ...")} />
-            <MemoField indent name="objective" aria-label="ภาคความประสงค์" value={formData.objective} onChange={handleInputChange} className="mt-[6pt]" placeholder={decree?.body[1] ?? "ภาคความประสงค์..."} />
-            <MemoField indent name="conclusion" aria-label="ภาคสรุป" value={formData.conclusion} onChange={handleInputChange} className="mt-[6pt]" placeholder={decree?.body[2] ?? "ภาคสรุป..."} />
+          <div className={cn((isSeal || isCertificate) && "mt-[1.35em]")}>
+            <MemoField indent name="reason" aria-label="ภาคเหตุ" value={formData.reason} onChange={handleInputChange} className="mt-[6pt]" placeholder={decree?.body[0] ?? (isSeal ? "ข้อความ..." : isCertificate ? "หนังสือฉบับนี้ให้ไว้เพื่อรับรองว่า ยศ ชื่อ  สกุล ตำแหน่ง สังกัด..." : isMinutes ? "ระเบียบวาระที่ ๑  ประธานกล่าวเปิดการประชุม..." : "ภาคเหตุ...")} />
+            <MemoField indent name="objective" aria-label="ภาคความประสงค์" value={formData.objective} onChange={handleInputChange} className="mt-[6pt]" placeholder={decree?.body[1] ?? (isCertificate ? "(ถ้ามี)" : isMinutes ? "ระเบียบวาระที่ ๒ ...\nมติที่ประชุม ..." : "ภาคความประสงค์...")} />
+            <MemoField indent name="conclusion" aria-label="ภาคสรุป" value={formData.conclusion} onChange={handleInputChange} className="mt-[6pt]" placeholder={decree?.body[2] ?? (isCertificate ? "(ถ้ามี)" : isMinutes ? "ระเบียบวาระที่ ...  ประธานกล่าวสรุป และปิดการประชุม" : "ภาคสรุป...")} />
           </div>
 
           {isCommand && <>
@@ -265,17 +290,22 @@ const ThaiMemoForm = () => {
               <p className="mt-[6pt] hidden whitespace-pre-wrap [text-indent:2.5cm] print:block">ทั้งนี้ ตั้งแต่{formData.effectiveFrom}</p>
             </>}
 
-          {decree?.dateWord && <>
+          {isMinutes && <div className="mt-[6pt] flex items-start">
+              <span className="shrink-0">เลิกประชุมเวลา</span>
+              <MemoField name="meetingEnd" aria-label="เลิกประชุมเวลา" value={formData.meetingEnd} onChange={handleInputChange} className="ml-2 flex-1" placeholder="เช่น ๑๒๐๐" />
+            </div>}
+
+          {dateWord && <>
               {/* สั่ง ณ วันที่: เริ่มกึ่งกลางระหว่างแนวย่อหน้ากับกึ่งกลางหน้ากระดาษ */}
               <div className="mt-[1.35em] flex items-baseline gap-2 pl-[5.25cm] print:hidden">
-                <span className="shrink-0">{decree.dateWord} ณ วันที่</span>
+                <span className="shrink-0">{dateWord} ณ วันที่</span>
                 <div className="w-[5cm]">{datePicker}</div>
                 <label className="flex shrink-0 cursor-pointer items-center gap-1 text-[12pt] text-gray-600">
                   <input type="checkbox" checked={formData.leaveDayBlank === "1"} onChange={e => setFormData(prev => ({ ...prev, leaveDayBlank: e.target.checked ? "1" : "" }))} />
                   เว้นเลขวันไว้เขียนเอง
                 </label>
               </div>
-              <p className="mt-[1.35em] hidden whitespace-pre pl-[5.25cm] print:block">{decreeDateLine(decree.dateWord)}</p>
+              <p className="mt-[1.35em] hidden whitespace-pre pl-[5.25cm] print:block">{decreeDateLine(dateWord)}</p>
             </>}
 
           {/* คำลงท้าย: ห่างจากภาคสรุป 12 pt กึ่งกลางกลุ่มลงชื่อ */}
@@ -297,10 +327,26 @@ const ThaiMemoForm = () => {
             </div>}
 
           {/* เว้น 4 บรรทัดจากภาคสรุป (หรือ 3 บรรทัดจากคำลงท้าย) ถึงบรรทัดลายมือชื่อ โดยยศอยู่บรรทัดลายมือชื่อ */}
-          {!isSeal && !unitSigned && <div className={cn("ml-auto w-1/2 break-inside-avoid text-center", isExternal ? "mt-[1.6em]" : isDecree ? "mt-[1.35em]" : "mt-[2.7em]")}>
-            <select name="signMode" aria-label="รูปแบบการลงชื่อ" value={formData.signMode} onChange={handleInputChange} className="mb-1 max-w-full cursor-pointer rounded border border-gray-300 bg-white text-[13pt] print:hidden">
+          {/* หนังสือรับรองเรื่องสำคัญ: รูปถ่าย ๔×๖ ซม. มุมล่างซ้าย ผู้ได้รับการรับรองลงลายมือชื่อใต้รูป */}
+          {isCertificate && <label className="mt-[1.35em] flex w-fit cursor-pointer items-center gap-2 text-[12pt] text-gray-600 print:hidden">
+              <input type="checkbox" checked={formData.hasPhoto === "1"} onChange={e => setFormData(prev => ({ ...prev, hasPhoto: e.target.checked ? "1" : "" }))} />
+              มีรูปถ่ายผู้ได้รับการรับรอง (เรื่องสำคัญ)
+            </label>}
+          {isCertificate && formData.hasPhoto === "1" && <div className="float-left mt-[1.35em] w-[6cm] break-inside-avoid text-center">
+              <div className="mx-auto flex h-[6cm] w-[4cm] items-center justify-center border border-black text-[13pt] leading-tight">รูปถ่าย<br />ขนาด ๔×๖ ซม.</div>
+              <p className="mt-[1.35em]">ลายมือชื่อผู้ได้รับการรับรอง</p>
+              <div className="flex items-baseline justify-center print:hidden">
+                <span>(</span>
+                <MemoField name="certifiedName" aria-label="ชื่อผู้ได้รับการรับรอง" value={formData.certifiedName} onChange={handleInputChange} className="w-3/4 [&_textarea]:text-center" placeholder="ชื่อ  สกุล" />
+                <span>)</span>
+              </div>
+              <p className="hidden whitespace-pre-wrap print:block">({formData.certifiedName})</p>
+            </div>}
+
+          {!isSeal && !unitSigned && <div className={cn("ml-auto w-1/2 break-inside-avoid text-center", isExternal ? "mt-[1.6em]" : isDecree || isCertificate ? "mt-[1.35em]" : "mt-[2.7em]")}>
+            {!isMinutes && <select name="signMode" aria-label="รูปแบบการลงชื่อ" value={formData.signMode} onChange={handleInputChange} className="mb-1 max-w-full cursor-pointer rounded border border-gray-300 bg-white text-[13pt] print:hidden">
               {SIGN_MODES.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
-            </select>
+            </select>}
             {isOrder && <div className="flex items-baseline justify-center">
                 <span className="shrink-0">รับคำสั่ง</span>
                 <MemoField name="principalPosition" aria-label="ตำแหน่งผู้สั่ง" value={formData.principalPosition} onChange={handleInputChange} className="ml-2 w-1/2 print:w-auto" placeholder="ตำแหน่งผู้สั่ง" />
@@ -313,7 +359,7 @@ const ThaiMemoForm = () => {
             </div>
             {/* ตอนพิมพ์ วงเล็บต้องชิดชื่อ */}
             <p className="hidden whitespace-pre-wrap print:block">({formData.signerName})</p>
-            <MemoField name="signerPosition" aria-label="ตำแหน่ง" value={formData.signerPosition} onChange={handleInputChange} className={cn("[&_textarea]:text-center", isActing && "print:hidden")} placeholder="ตำแหน่ง" />
+            <MemoField name="signerPosition" aria-label="ตำแหน่ง" value={formData.signerPosition} onChange={handleInputChange} className={cn("[&_textarea]:text-center", isActing && "print:hidden")} placeholder={isMinutes ? "ตำแหน่ง /ผู้จดรายงานการประชุม" : "ตำแหน่ง"} />
             {isActing && <>
                 <p className="print:hidden">{formData.signMode}</p>
                 {/* ตอนพิมพ์ คำว่ารักษาราชการ/ทำการแทน อยู่บรรทัดเดียวกับตำแหน่งผู้ลงชื่อ */}
@@ -322,6 +368,15 @@ const ThaiMemoForm = () => {
               </>}
             {isNote && datePicker}
           </div>}
+
+          {/* รายงานการประชุม: ประธานตรวจและอนุมัติแจกจ่าย ลงลายมือชื่อ ตำแหน่ง วันที่ (เขียนเอง) */}
+          {isMinutes && <div className="mt-[1.35em] w-1/2 break-inside-avoid text-center">
+              <p>ตรวจแล้วแจกจ่ายได้</p>
+              <p className="min-h-[2.7em]" />
+              <MemoField name="chairPosition" aria-label="ตำแหน่งประธาน" value={formData.chairPosition} onChange={handleInputChange} className="[&_textarea]:text-center" placeholder="ตำแหน่งประธานการประชุม" />
+              <p className="min-h-[1.35em]" />
+            </div>}
+          {isCertificate && <div className="clear-both" />}
 
           {/* ส่วนราชการเจ้าของเรื่อง โทร. โทรสาร อีเมล มุมล่างซ้าย */}
           {(bigGaruda || isNews) && <MemoField name="contact" aria-label="ส่วนราชการเจ้าของเรื่องและการติดต่อ" value={formData.contact} onChange={handleInputChange} className="mt-[1.35em] w-1/2 break-inside-avoid" placeholder={contactPlaceholder[formData.docType] ?? "ส่วนราชการเจ้าของเรื่อง"} />}

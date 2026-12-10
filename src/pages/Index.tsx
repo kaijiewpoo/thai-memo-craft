@@ -84,7 +84,10 @@ const ThaiMemoForm = () => {
   const dotted = "flex-1 ml-2 border-b border-dotted border-black";
   const isOrder = formData.signMode === "รับคำสั่ง";
   const isActing = formData.signMode !== "" && !isOrder;
-  const isNote = formData.docType === "note";
+  // บันทึก: ลงวันที่ใต้ตำแหน่ง ไม่มีอ้างถึงและสิ่งที่ส่งมาด้วย
+  const isNote = formData.docType === "note" || formData.docType === "note-plain";
+  // บันทึกที่ไม่ใช้กระดาษบันทึกข้อความ (อนุผนวก ๑๓ ข้อ ๔.๓): ไม่มีหัวกระดาษ
+  const isPlainNote = formData.docType === "note-plain";
   const isExternal = isExternalType(formData.docType);
   const isSeal = formData.docType === "seal";
   const isCommand = formData.docType === "order" || formData.docType === "order-special";
@@ -111,7 +114,7 @@ const ThaiMemoForm = () => {
   const salutations = isExternal ? EXTERNAL_SALUTATIONS : SALUTATIONS;
   const datePicker = <Popover>
       <PopoverTrigger asChild>
-        <button id="date" type="button" aria-label="วันที่" className={cn("block w-full", isNote || isSeal ? "text-center" : "text-left")}>
+        <button id="date" type="button" aria-label="วันที่" className={cn("block w-full print:outline-none print:ring-0", isNote || isSeal ? "text-center" : "text-left")}>
           {formData.date ? formatDate(formData.date, thaiDigits) : <span className="italic text-gray-400/80 print:invisible">วัน เดือน ปี</span>}
         </button>
       </PopoverTrigger>
@@ -139,7 +142,7 @@ const ThaiMemoForm = () => {
             {formData.urgency && <p className={cn("absolute text-[32pt] font-bold leading-none text-[#e00] [print-color-adjust:exact]", bigGaruda ? "bottom-0 left-0" : "left-[1.8cm] top-0")}>{formData.urgency}</p>}
             {/* ด่วนภายใน: ระบุวันเวลาที่ต้องถึงผู้รับ มุมขวาบน */}
             {formData.urgency === "ด่วนภายใน" && formData.urgencyDeadline && <p className="absolute right-0 top-0 whitespace-nowrap text-[18pt] font-bold leading-tight text-[#e00] [print-color-adjust:exact]">{formData.urgencyDeadline}</p>}
-          </header> : <header className="relative flex h-[1.5cm] items-end justify-center">
+          </header> : isPlainNote ? formData.urgency && <p className="text-[32pt] font-bold leading-none text-[#e00] [print-color-adjust:exact]">{formData.urgency}{formData.urgency === "ด่วนภายใน" && formData.urgencyDeadline && <span className="ml-4 text-[18pt]">{formData.urgencyDeadline}</span>}</p> : <header className="relative flex h-[1.5cm] items-end justify-center">
             <img src="/garuda.png" alt="ตราครุฑ" className="absolute left-0 top-0 h-[1.5cm] w-[1.38cm] object-contain" />
             {/* ชั้นความเร็ว: ตัวแดง หนา 32 pt */}
             {formData.urgency && <p className={cn("absolute text-[32pt] font-bold leading-none text-[#e00] [print-color-adjust:exact]", bigGaruda ? "bottom-0 left-0" : "left-[1.8cm] top-0")}>{formData.urgency}</p>}
@@ -184,7 +187,7 @@ const ThaiMemoForm = () => {
                   <label htmlFor="subject" className="shrink-0">เรื่อง</label>
                   <MemoField id="subject" name="subject" value={formData.subject} onChange={handleInputChange} className="ml-2 flex-1" placeholder="กรอกข้อมูล" />
                 </div>}
-            </> : <div className="mt-[6pt]">
+            </> : isPlainNote ? null : <div className="mt-[6pt]">
               <div className="flex items-end">
                 <label htmlFor="department" className={headLabel}>ส่วนราชการ</label>
                 <MemoField id="department" name="department" value={formData.department} onChange={handleInputChange} className={dotted} placeholder="หน่วย (หน่วยเจ้าของเรื่อง โทร. ...)" />

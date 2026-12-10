@@ -44,6 +44,8 @@ export const DOC_TYPES = [
   { value: "announcement", label: "ประกาศ" },
   { value: "statement", label: "แถลงการณ์" },
   { value: "news", label: "ข่าว" },
+  { value: "certificate", label: "หนังสือรับรอง" },
+  { value: "minutes", label: "รายงานการประชุม" },
 ];
 
 export const isExternalType = (docType: string) => docType === "external" || docType === "external-mod";
@@ -87,7 +89,23 @@ export const emptyMemo = {
   sealUnit: "",
   /** คำสั่ง: ชื่อเต็มส่วนราชการหรือตำแหน่งผู้มีอำนาจออกคำสั่ง ต่อจากคำว่า "คำสั่ง" */
   orderIssuer: "",
-  /** ระเบียบ แถลงการณ์ ข่าว: ฉบับที่ (ถ้ามี) */
+  /** หนังสือรับรอง: "1" มีรูปถ่ายและลายมือชื่อผู้ได้รับการรับรอง (เรื่องสำคัญ) */
+  hasPhoto: "",
+  /** หนังสือรับรอง: ชื่อเต็มผู้ได้รับการรับรอง ใต้รูปถ่าย */
+  certifiedName: "",
+  /** รายงานการประชุม: สถานที่ประชุม */
+  meetingPlace: "",
+  /** รายงานการประชุม: ผู้มาประชุม บรรทัดละคน */
+  attendees: "",
+  /** รายงานการประชุม: ผู้ไม่มาประชุม (ถ้ามี) */
+  absentees: "",
+  /** รายงานการประชุม: ผู้เข้าร่วมประชุม (ถ้ามี) */
+  participants: "",
+  meetingStart: "",
+  meetingEnd: "",
+  /** รายงานการประชุม: ตำแหน่งประธานผู้ตรวจรายงาน */
+  chairPosition: "",
+  /** ระเบียบ แถลงการณ์ ข่าว: ฉบับที่ (ถ้ามี) รายงานการประชุม: ครั้งที่ */
   edition: "",
   /** คำสั่ง: ข้อความต่อจาก "ทั้งนี้ ตั้งแต่" */
   effectiveFrom: "",

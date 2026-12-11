@@ -33,7 +33,7 @@ jobs:
       - name: Assemble
         run: |
           mkdir -p package
-          cp -r server/pocketbase.exe server/pb_public server/pb_migrations server/pb_hooks server/start.bat server/install-autostart.bat server/remove-autostart.bat server/README.md package/
+          cp -r server/pocketbase.exe server/pb_public server/pb_migrations server/pb_hooks server/start.bat server/stop.bat server/saraban.ps1 server/install-autostart.bat server/remove-autostart.bat server/README.md package/
       - uses: actions/upload-artifact@v4
         with:
           name: thai-memo-org-windows

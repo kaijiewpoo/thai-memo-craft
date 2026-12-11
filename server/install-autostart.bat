@@ -6,7 +6,7 @@ powershell -NoProfile -Command "$s = (New-Object -ComObject WScript.Shell).Creat
 if errorlevel 1 (
   echo ตั้งค่าไม่สำเร็จ
 ) else (
-  echo ตั้งค่าแล้ว: ระบบจะเปิดเองทุกครั้งที่เข้าสู่ระบบ Windows ^(หน้าต่างย่อไว้ที่แถบงาน^)
+  echo ตั้งค่าแล้ว: ระบบจะเปิดเองแบบเบื้องหลังทุกครั้งที่เข้าสู่ระบบ Windows
   echo ยกเลิกได้ด้วย remove-autostart.bat
 )
 pause

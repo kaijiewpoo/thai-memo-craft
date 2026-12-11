@@ -313,7 +313,10 @@ const ThaiMemoForm = ({ org }: { org?: OrgFormProps }) => {
       </div>
     </main>;
 
-  return <div className="min-h-screen bg-gray-200 p-8 font-sarabun text-[16pt] leading-[1.35] text-black overflow-x-auto print:min-h-0 print:overflow-visible print:bg-white print:p-0">
+  // หน้าต่างกว้าง: แถบเครื่องมือเป็นคอลัมน์ข้างกระดาษ ติดอยู่ขณะเลื่อน / หน้าต่างแคบ: อยู่เหนือกระดาษ เรียงเป็นแถว
+  return <div className="min-h-screen bg-gray-200 p-4 font-sarabun text-[16pt] leading-[1.35] text-black sm:p-8 print:min-h-0 print:bg-white print:p-0">
+      <div data-layout className="flex flex-col items-center gap-4 min-[1180px]:flex-row min-[1180px]:items-start min-[1180px]:justify-center min-[1180px]:gap-6 print:block">
+      <div className="max-w-full overflow-x-auto pb-2 print:max-w-none print:overflow-visible print:pb-0">
       {/* กระดาษ A4: ขอบบน 1.5 ซ้าย 3 ขวา 2 ล่าง 2 ซม. (ตอนพิมพ์ใช้ขอบจาก @page) */}
       <fieldset disabled={org?.readOnly} className="contents">
       <div className="relative mx-auto w-[21cm] min-h-[29.7cm] bg-white pt-[1.5cm] pr-[2cm] pb-[2cm] pl-[3cm] shadow-2xl print:w-auto print:min-h-0 print:p-0 print:shadow-none">
@@ -586,9 +589,10 @@ const ThaiMemoForm = ({ org }: { org?: OrgFormProps }) => {
       </div>
 
       </fieldset>
+      </div>
 
       {/* ปุ่มเมนู UI (ไม่แสดงตอนพิมพ์) */}
-      <div className="fixed bottom-4 right-4 flex max-h-[calc(100vh-2rem)] flex-col gap-3 overflow-y-auto print:hidden">
+      <div data-toolbar className="order-first flex w-full max-w-[21cm] flex-wrap items-center justify-center gap-2 print:hidden min-[1180px]:sticky min-[1180px]:top-4 min-[1180px]:order-none min-[1180px]:max-h-[calc(100vh-2rem)] min-[1180px]:w-64 min-[1180px]:shrink-0 min-[1180px]:flex-col min-[1180px]:flex-nowrap min-[1180px]:items-stretch min-[1180px]:gap-3 min-[1180px]:overflow-y-auto min-[1180px]:p-1">
         {org?.panel}
         <fieldset disabled={org?.readOnly} className="contents">
         {!org && <select name="classification" aria-label="ชั้นความลับ" value={formData.classification} onChange={handleInputChange} className={cn("cursor-pointer rounded-md px-3 py-1 shadow", formData.classification ? "bg-red-600 text-white" : "bg-white")}>
@@ -627,6 +631,7 @@ const ThaiMemoForm = ({ org }: { org?: OrgFormProps }) => {
         </>}
         <Button onClick={handleEnvelope} variant="outline" className="bg-white">จ่าหน้าซอง</Button>
         <Button onClick={handlePrint} className="bg-zinc-600 hover:bg-zinc-700">พิมพ์</Button>
+      </div>
       </div>
       <RegisterDialog open={registerOpen} onOpenChange={setRegisterOpen} entries={entries} onChanged={() => setEntries(listEntries())} thaiDigits={thaiDigits} />
       <EnvelopeDialog open={envelopeOpen} onOpenChange={setEnvelopeOpen} memo={formData} garudaSrc={`${import.meta.env.BASE_URL}garuda.png`} onChange={patch => setFormData(prev => ({ ...prev, ...patch }))} />

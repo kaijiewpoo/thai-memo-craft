@@ -1,5 +1,5 @@
 import * as React from "react";
-import { useEffect, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { th } from "date-fns/locale";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -242,13 +242,24 @@ const ThaiMemoForm = ({ org }: { org?: OrgFormProps }) => {
   const isDuplicate = formData.duplicateCopy === "1";
   const isCopy = formData.duplicateCopy === "copy";
   const reviewOnBack = isDuplicate && formData.reviewSide === "back";
-  // สำเนาคู่ฉบับ: ผู้ร่าง ผู้พิมพ์/ทาน และผู้ตรวจ ลงลายมือชื่อและวันที่ ขอบล่างด้านขวา เดือนปีตามวันที่หนังสือ
-  const reviewMonth = formData.date ? formatMemoDate(formData.date, thaiDigits).replace(/^\S+\s+/, "") : "";
-  const reviewRows: [string, string][] = [
-    ["ร่าง", formData.drafterTitle || "ผู้ร่าง"],
-    ["พิมพ์/ทาน", formData.typistTitle || "ผู้พิมพ์/ทาน"],
-    ...formData.checkers.split("\n").map(t => t.trim()).filter(Boolean).map(t => ["ตรวจ", t] as [string, string]),
-  ];
+  // สำเนาคู่ฉบับ: ผู้ร่าง ผู้พิมพ์/ทาน และผู้ตรวจ ลงลายมือชื่อบนชื่อตัว และลงวันที่ด้วยปากกาหน้าเดือนปีของหนังสือ เช่น ธ.ค.๖๙
+  // คนเดียวกันทำหลายหน้าที่ รวมเป็นบรรทัดเดียว เช่น ร่าง/ตรวจ
+  const reviewMonth = formData.date ? formatMemoDate(formData.date, thaiDigits).replace(/^\S+\s+/, "").replace(/\s+/g, "") : "";
+  const reviewRows: { name: string; roles: string[] }[] = [];
+  const addReviewer = (name: string, role: string) => {
+    const same = name && reviewRows.find(r => r.name === name);
+    if (same) same.roles.push(role); else reviewRows.push({ name, roles: [role] });
+  };
+  addReviewer(formData.drafterTitle.trim(), "ร่าง");
+  addReviewer(formData.typistTitle.trim(), "พิมพ์/ทาน");
+  formData.checkers.split("\n").map(t => t.trim()).filter(Boolean).forEach(t => addReviewer(t, "ตรวจ"));
+  const reviewLines = <div data-review-lines className="grid w-fit grid-cols-[auto_auto_auto] gap-x-[0.8cm] whitespace-nowrap">
+      {reviewRows.map(({ name, roles }, i) => <Fragment key={i}>
+          <span><span className="inline-block min-w-[5.5cm] border-b border-dotted border-black leading-[0.8]">{name || "\u00a0"}</span></span>
+          <span>{roles.join("/")}</span>
+          <span><span className={cn("inline-block border-b border-dotted border-black leading-[0.8]", reviewMonth ? "w-[1.5cm]" : "w-[3cm]")}>{"\u00a0"}</span>{reviewMonth}</span>
+        </Fragment>)}
+    </div>;
   // "สั่ง ณ วันที่" / "ประกาศ ณ วันที่" เว้นช่องไฟ ๔ ๔ ๑๒ ๔ ๑ (ผนวก ก อนุผนวก ๕)
   const decreeDateLine = (word: string) => {
     const d = formData.date;
@@ -549,7 +560,7 @@ const ThaiMemoForm = ({ org }: { org?: OrgFormProps }) => {
           {isDuplicate && <div className={cn("ml-auto mt-[1.35em] w-fit break-inside-avoid", reviewOnBack && "print:hidden")}>
               {/* บนจอ: กรอกคำกำกับของผู้ร่าง ผู้พิมพ์/ทาน และผู้ตรวจ */}
               <div className="w-[9cm] rounded border border-dashed border-gray-400 p-2 text-[13pt] print:hidden">
-                <p className="text-gray-600">ผู้ลงชื่อกำกับสำเนาคู่ฉบับ</p>
+                <p className="text-gray-600">ผู้ลงชื่อกำกับสำเนาคู่ฉบับ (ยศ ชื่อ สกุล)</p>
                 <label className="flex gap-2"><span className="w-20 shrink-0">ที่ลงชื่อ</span>
                   <select name="reviewSide" aria-label="ที่ลงชื่อกำกับ" value={formData.reviewSide} onChange={handleInputChange} className="flex-1 cursor-pointer rounded border bg-transparent outline-none">
                     <option value="">ด้านหน้า ขอบล่างขวา</option>
@@ -557,18 +568,18 @@ const ThaiMemoForm = ({ org }: { org?: OrgFormProps }) => {
                   </select>
                 </label>
                 {reviewOnBack && <p className="text-[11pt] leading-tight text-gray-600">ตอนพิมพ์จะได้หน้าด้านหลังเพิ่มต่อท้าย ให้พิมพ์สองหน้า หรือพิมพ์หน้านั้นแยกโดยกลับกระดาษแผ่นสุดท้าย ถ้าหนังสือมีจำนวนหน้าเป็นเลขคู่ พิมพ์สองหน้าจะขึ้นแผ่นใหม่</p>}
-                <div className="flex gap-2"><span className="w-20 shrink-0">ร่าง</span><MemoField name="drafterTitle" aria-label="ผู้ร่าง" value={formData.drafterTitle} onChange={handleInputChange} className="flex-1" placeholder="ผู้ร่าง" /></div>
-                <div className="flex gap-2"><span className="w-20 shrink-0">พิมพ์/ทาน</span><MemoField name="typistTitle" aria-label="ผู้พิมพ์/ทาน" value={formData.typistTitle} onChange={handleInputChange} className="flex-1" placeholder="เสมียน" /></div>
-                <div className="flex gap-2"><span className="w-20 shrink-0">ตรวจ</span><MemoField name="checkers" aria-label="ผู้ตรวจ" value={formData.checkers} onChange={handleInputChange} className="flex-1" placeholder={"ผอ.กอง ฯ\nจก. ฯ\n(บรรทัดละคน ตามลำดับชั้น)"} /></div>
+                <div className="flex gap-2"><span className="w-20 shrink-0">ร่าง</span><MemoField name="drafterTitle" aria-label="ผู้ร่าง" value={formData.drafterTitle} onChange={handleInputChange} className="flex-1" placeholder="พ.ต.สมชาย ใจดี" /></div>
+                <div className="flex gap-2"><span className="w-20 shrink-0">พิมพ์/ทาน</span><MemoField name="typistTitle" aria-label="ผู้พิมพ์/ทาน" value={formData.typistTitle} onChange={handleInputChange} className="flex-1" placeholder="จ.ส.ต.สมศักดิ์ รักงาน" /></div>
+                <div className="flex gap-2"><span className="w-20 shrink-0">ตรวจ</span><MemoField name="checkers" aria-label="ผู้ตรวจ" value={formData.checkers} onChange={handleInputChange} className="flex-1" placeholder={"บรรทัดละคน ตามลำดับชั้น\n(ชื่อเดียวกับผู้ร่าง จะรวมเป็น ร่าง/ตรวจ)"} /></div>
               </div>
               {!reviewOnBack && <div className="review-front hidden print:block">
-                {reviewRows.map(([role, title], i) => <p key={i} className="whitespace-nowrap">{"..................."}{role}{"..........."}{reviewMonth} ({title})</p>)}
+                {reviewLines}
               </div>}
             </div>}
           {/* ด้านหลังสำเนาคู่ฉบับ: หน้าแยก ไม่มีเลขหน้า ลงชื่อกำกับมุมล่างซ้าย */}
           {reviewOnBack && <div data-review-back className="review-back hidden h-[25cm] flex-col justify-end print:flex">
               <div>
-                {reviewRows.map(([role, title], i) => <p key={i} className="whitespace-nowrap">{"..................."}{role}{"..........."}{reviewMonth} ({title})</p>)}
+                {reviewLines}
               </div>
             </div>}
           {/* สำเนา: รับรองความถูกต้องที่ขอบล่าง ลงลายมือชื่อ ชื่อตัวบรรจง ตำแหน่ง และวันที่รับรอง */}

@@ -91,8 +91,8 @@ try {
   r = await act(head, "return", { note: "แก้ชื่อเรื่อง" }); check("หัวหน้าส่งกลับ", r.j?.status, "returned");
   r = await act(staff, "submit"); check("ส่งตรวจอีกครั้ง", r.j?.status, "review_head");
   r = await act(head, "approve");
-  check("หัวหน้าตรวจผ่าน บันทึกผู้ตรวจ", [r.j?.status, r.j?.memo?.checkers], ["review_clerk", "หน.แผนกวิชา ส.วิทยุ"]);
-  check("บันทึกผู้ร่าง", r.j?.memo?.drafterTitle, "อจ.แผนกวิชา ส.วิทยุ");
+  check("หัวหน้าตรวจผ่าน บันทึกผู้ตรวจ", [r.j?.status, r.j?.memo?.checkers], ["review_clerk", "ร.ท.สมศักดิ์ เก่ง"]);
+  check("บันทึกผู้ร่าง", r.j?.memo?.drafterTitle, "ร.ท.สมชาย ใจดี");
   check("เจ้าหน้าที่ตรวจผ่านไม่ได้", (await act(staff, "approve")).status, 403);
   r = await act(clerk, "approve"); check("สารบรรณกลางตรวจผ่าน", r.j?.status, "sign");
   check("สารบรรณกลางลงนามไม่ได้", (await act(clerk, "sign")).status, 403);

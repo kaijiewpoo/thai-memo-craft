@@ -76,6 +76,13 @@ export const launchBrowser = async (debugPort) => {
     /** พิมพ์ต่อท้ายช่องที่มี name นี้ (เหมือนผู้ใช้พิมพ์ ให้ React รับรู้) */
     fill: async (name, text) => { await b.focus(`[name="${name}"]`); await b.type(text); },
     fillSel: async (sel, text) => { await b.focus(sel); await b.type(text); },
+    /** กดปุ่ม เช่น Backspace Delete Tab ArrowUp */
+    key: async (key) => {
+      const codes = { Backspace: 8, Tab: 9, Delete: 46, ArrowUp: 38, ArrowDown: 40 };
+      await send("Input.dispatchKeyEvent", { type: "rawKeyDown", key, code: key, windowsVirtualKeyCode: codes[key] });
+      await send("Input.dispatchKeyEvent", { type: "keyUp", key, code: key, windowsVirtualKeyCode: codes[key] });
+      await sleep(150);
+    },
     enter: async () => {
       await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, text: "\r" });
       await send("Input.dispatchKeyEvent", { type: "keyUp", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 });
@@ -110,7 +117,18 @@ export const launchBrowser = async (debugPort) => {
       return { pages: counts.length ? Math.max(...counts) : 0, buf };
     },
     screenshot: async (file) => { const r = await send("Page.captureScreenshot", { format: "png", captureBeyondViewport: true }); fs.writeFileSync(file, Buffer.from(r.result.data, "base64")); },
-    close: async () => { try { ws.close(); } catch { /* ปิดแล้ว */ } proc.kill(); await sleep(300); try { fs.rmSync(profile, { recursive: true, force: true }); } catch { /* ยังถูกใช้อยู่ */ } },
+    close: async () => {
+      try { ws.close(); } catch { /* ปิดแล้ว */ }
+      // สั่งเบราว์เซอร์ปิดทั้งชุดผ่าน DevTools (บน Windows Edge แยกตัวจากโปรเซสที่เปิด จึง kill ตรง ๆ ไม่หมด)
+      try {
+        const { webSocketDebuggerUrl } = await (await fetch(`http://127.0.0.1:${debugPort}/json/version`)).json();
+        const bws = new WebSocket(webSocketDebuggerUrl);
+        await new Promise((resolve, reject) => { bws.onopen = resolve; bws.onerror = reject; });
+        bws.send(JSON.stringify({ id: 1, method: "Browser.close" }));
+        await sleep(800);
+      } catch { /* ปิดไปแล้ว */ }
+      proc.kill();
+      await sleep(300); try { fs.rmSync(profile, { recursive: true, force: true }); } catch { /* ยังถูกใช้อยู่ */ } },
   };
   return b;
 };

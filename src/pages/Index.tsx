@@ -268,16 +268,24 @@ const ThaiMemoForm = ({ org }: { org?: OrgFormProps }) => {
     </>;
   const editionText = formData.edition && (isNews ? `ฉบับที่ ${formData.edition}` : `(ฉบับที่ ${formData.edition})`);
   const salutations = isExternal ? EXTERNAL_SALUTATIONS : SALUTATIONS;
+  // เว้นเลขวันไว้ให้ผู้ลงนามเขียนด้วยปากกา: พิมพ์เฉพาะเดือนและปี เว้นที่ว่างไว้หน้าเดือน
+  const leaveDayBlank = formData.leaveDayBlank === "1";
   const datePicker = <Popover>
       <PopoverTrigger asChild>
         <button id="date" type="button" aria-label="วันที่" className={cn("block w-full print:outline-none print:ring-0", isNote || isSeal ? "text-center" : "text-left")}>
-          {formData.date ? formatDate(formData.date, thaiDigits) : <span className="italic text-gray-400/80 print:invisible">วัน เดือน ปี</span>}
+          {!formData.date ? <span className="italic text-gray-400/80 print:invisible">วัน เดือน ปี</span>
+            : leaveDayBlank ? <><span data-blank-day className="inline-block w-[1.25cm] italic text-gray-400/80 print:invisible">วัน</span>{formatDate(formData.date, thaiDigits).replace(/^\S+\s+/, "")}</>
+            : formatDate(formData.date, thaiDigits)}
         </button>
       </PopoverTrigger>
       <PopoverContent className="w-auto p-0 print:hidden">
         <Calendar mode="single" selected={formData.date} onSelect={handleDateChange} initialFocus locale={th} formatters={{
         formatCaption: month => `${th.localize?.month(month.getMonth() as 0)} ${buddhistYear(month)}`
       }} />
+        <label className="flex cursor-pointer items-center gap-2 border-t px-3 py-2 text-[13pt]">
+          <input type="checkbox" name="leaveDayBlankPicker" checked={leaveDayBlank} onChange={e => setFormData(prev => ({ ...prev, leaveDayBlank: e.target.checked ? "1" : "" }))} />
+          เว้นเลขวันไว้เขียนด้วยปากกา
+        </label>
       </PopoverContent>
     </Popover>;
 

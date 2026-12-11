@@ -104,7 +104,7 @@ try {
   check("ออกเลขแล้ว", [await status(), await b.value('[name="referenceNumber"]')], ["ออกเลขแล้ว", "กห ๐๔๘๓.๑๒/๑"]);
   await b.select('[name="duplicateCopy"]', "1");
   await sleep(400);
-  check("ลงชื่อผู้ร่างและผู้ตรวจในสำเนาคู่ฉบับ", [await b.value('[name="drafterTitle"]'), await b.value('[name="checkers"]')], ["อจ.แผนกวิชา ส.วิทยุ", "หน.แผนกวิชา ส.วิทยุ"]);
+  check("ลงชื่อผู้ร่างและผู้ตรวจในสำเนาคู่ฉบับ", [await b.value('[name="drafterTitle"]'), await b.value('[name="checkers"]')], ["ร.ท.สมชาย ใจดี", "ร.ท.สมศักดิ์ เก่ง"]);
   await b.goto(U + "/register");
   check("ทะเบียนส่ง", await b.has("ขอให้ส่งรายชื่อครูฝึก ๒๕๖๙"), true);
   await login("head2@example.test");

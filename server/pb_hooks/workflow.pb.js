@@ -36,6 +36,8 @@ routerAdd("POST", "/api/org/documents/{id}/action", (e) => {
   const role = user.getString("role");
   const userDept = user.getString("department");
   const userName = [user.getString("rank"), user.getString("name")].filter(Boolean).join(" ");
+  // ชื่อในช่องลงชื่อกำกับสำเนาคู่ฉบับ: ยศติดชื่อ เช่น ร.ท.สมชาย ใจดี
+  const reviewName = user.getString("rank") + user.getString("name");
 
   let result;
   $app.runInTransaction((txApp) => {
@@ -49,11 +51,11 @@ routerAdd("POST", "/api/org/documents/{id}/action", (e) => {
     if (action === "submit") {
       if (!isOwner || (status !== "draft" && status !== "returned")) throw new ForbiddenError("ส่งตรวจได้เฉพาะผู้ร่าง เมื่อหนังสืออยู่ในขั้นร่างหรือถูกส่งกลับ");
       next = role === "head" ? "review_clerk" : role === "clerk" ? "sign" : "review_head";
-      if (!memo.drafterTitle) memo.drafterTitle = user.getString("position") || userName;
+      if (!memo.drafterTitle) memo.drafterTitle = reviewName;
     } else if (action === "approve") {
       if (status === "review_head" && role === "head" && sameDept) {
         next = "review_clerk";
-        const checker = user.getString("position") || userName;
+        const checker = reviewName;
         const lines = String(memo.checkers || "").split("\n").filter(Boolean);
         if (!lines.includes(checker)) lines.push(checker);
         memo.checkers = lines.join("\n");

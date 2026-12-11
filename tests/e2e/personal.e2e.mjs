@@ -41,9 +41,14 @@ try {
   await b.select('[name="duplicateCopy"]', "1");
   await sleep(400);
   check("ขึ้นคำว่าสำเนาคู่ฉบับ", await b.has("- สำเนาคู่ฉบับ -"), true);
-  await b.fill("drafterTitle", "ร.ท. ผู้ร่าง");
-  await b.fill("checkers", "หน.แผนก");
+  await b.fill("drafterTitle", "พ.ต.ผู้ร่าง ทดสอบ");
+  await b.fill("typistTitle", "จ.ส.ต.ผู้พิมพ์ ทดสอบ");
+  await b.fill("checkers", "พ.ต.ผู้ร่าง ทดสอบ");
   await sleep(300);
+  // ชื่อ หน้าที่ (คนเดียวกันรวมเป็น ร่าง/ตรวจ) แล้วเดือนปีแบบย่อ
+  check("ลงชื่อกำกับ: ชื่อ หน้าที่ เดือนปี", await b.js(`[...document.querySelectorAll('[data-review-lines] > span')].map(s => s.textContent.trim()).join("|")`),
+    "พ.ต.ผู้ร่าง ทดสอบ|ร่าง/ตรวจ|" + await b.js(`document.querySelector('[data-review-lines] > span:nth-child(3)').textContent.trim()`) + "|จ.ส.ต.ผู้พิมพ์ ทดสอบ|พิมพ์/ทาน|" + await b.js(`document.querySelector('[data-review-lines] > span:nth-child(6)').textContent.trim()`));
+  check("เดือนปีแบบย่อติดกัน เช่น ธ.ค.๖๙", /^\S+\.[๐-๙]{2}$/.test(await b.js(`document.querySelector('[data-review-lines] > span:nth-child(3)').textContent.trim()`)), true);
   check("ลงชื่อด้านหน้า: ๑ หน้า", (await b.pdf()).pages, 1);
   await b.select('[name="reviewSide"]', "back");
   await sleep(400);

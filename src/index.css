@@ -97,8 +97,9 @@
     @apply border-border;
   }
 
+  /* ฟอนต์ TH Sarabun ตัวเล็กกว่าฟอนต์ทั่วไป ขนาดพื้นฐานจึงใช้ 15pt; ปุ่ม ช่องกรอก และหน้าต่างย่อยใช้ขนาดตามข้อความรอบข้าง (1em) */
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background font-sarabun text-[15pt] text-foreground;
   }
 }
 
@@ -157,6 +158,25 @@
 
   @top-center {
     content: "";
+  }
+}
+
+/* ตารางบนจอแคบ: เลื่อนซ้ายขวาในตาราง ไม่บีบข้อความจนอ่านไม่ได้ */
+@media screen and (max-width: 767px) {
+  .data-table {
+    display: block;
+    overflow-x: auto;
+  }
+
+  .data-table th,
+  .data-table td {
+    white-space: nowrap;
+  }
+}
+
+@media print {
+  [data-paper] {
+    zoom: 1 !important;
   }
 }
 

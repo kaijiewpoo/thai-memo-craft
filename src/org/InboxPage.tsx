@@ -63,7 +63,7 @@ const InboxPage = ({ user }: { user: OrgUser }) => {
         <Button variant="outline" className="bg-white" onClick={() => setTplOpen(true)}>ร่างจากต้นแบบ</Button>
         <Button onClick={() => createDoc()} className="bg-blue-700 hover:bg-blue-800">+ ร่างหนังสือใหม่</Button>
       </div>
-      {docs === null ? <p className="py-8 text-center text-gray-500">กำลังโหลด...</p> : docs.length === 0 ? <p className="rounded bg-white py-8 text-center text-gray-500">{tab === "waiting" ? "ไม่มีงานค้าง" : "ยังไม่มีหนังสือ"}</p> : <table className="w-full overflow-hidden rounded bg-white text-[14pt] shadow">
+      {docs === null ? <p className="py-8 text-center text-gray-500">กำลังโหลด...</p> : docs.length === 0 ? <p className="rounded bg-white py-8 text-center text-gray-500">{tab === "waiting" ? "ไม่มีงานค้าง" : "ยังไม่มีหนังสือ"}</p> : <table className="data-table w-full overflow-hidden rounded bg-white text-[14pt] shadow">
           <thead className="bg-gray-50 text-left">
             <tr><th className="px-3 py-1">เรื่อง</th><th className="px-3">แบบ</th><th className="px-3">ผู้ร่าง / แผนก</th><th className="px-3">สถานะ</th><th className="px-3">ที่</th><th className="px-3">แก้ไขล่าสุด</th></tr>
           </thead>

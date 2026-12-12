@@ -148,6 +148,17 @@ const ThaiMemoForm = ({ org }: { org?: OrgFormProps }) => {
   const [entries, setEntries] = useState(listEntries);
   const [registerOpen, setRegisterOpen] = useState(false);
   const [envelopeOpen, setEnvelopeOpen] = useState(false);
+  // จอแคบกว่ากระดาษ A4 (เช่น มือถือ): ย่อกระดาษบนจอให้พอดีความกว้าง ตอนพิมพ์ใช้ขนาดจริงเสมอ
+  const [paperZoom, setPaperZoom] = useState(1);
+  useEffect(() => {
+    const fit = () => {
+      const w = document.documentElement.clientWidth;
+      setPaperZoom(Math.min(1, (w - (w < 640 ? 32 : 64)) / 794));
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, []);
   const handleEnvelope = () => {
     if (formData.classification) {
       toast({ title: "พิมพ์ซองไม่ได้", description: "หนังสือที่มีชั้นความลับต้องบรรจุซองตามระเบียบการรักษาความปลอดภัยแห่งชาติ", variant: "destructive" });
@@ -330,7 +341,7 @@ const ThaiMemoForm = ({ org }: { org?: OrgFormProps }) => {
       <div className="max-w-full overflow-x-auto pb-2 print:max-w-none print:overflow-visible print:pb-0">
       {/* กระดาษ A4: ขอบบน 1.5 ซ้าย 3 ขวา 2 ล่าง 2 ซม. (ตอนพิมพ์ใช้ขอบจาก @page) */}
       <fieldset disabled={org?.readOnly} className="contents">
-      <div className="relative mx-auto w-[21cm] min-h-[29.7cm] bg-white pt-[1.5cm] pr-[2cm] pb-[2cm] pl-[3cm] shadow-2xl print:w-auto print:min-h-0 print:p-0 print:shadow-none">
+      <div data-paper style={paperZoom < 1 ? { zoom: paperZoom } : undefined} className="relative mx-auto w-[21cm] min-h-[29.7cm] bg-white pt-[1.5cm] pr-[2cm] pb-[2cm] pl-[3cm] shadow-2xl print:w-auto print:min-h-0 print:p-0 print:shadow-none">
 
         {/* ชั้นความลับ: ตัวแดงหนา 32 pt กึ่งกลางบนและล่าง บนจอแสดงในแผ่น ตอนพิมพ์อยู่ที่ขอบกระดาษทุกหน้า */}
         {formData.classification && <>
@@ -412,7 +423,7 @@ const ThaiMemoForm = ({ org }: { org?: OrgFormProps }) => {
                   <MemoField id="subject" name="subject" value={formData.subject} onChange={handleInputChange} className="ml-2 flex-1" placeholder="กรอกข้อมูล" />
                 </div>}
             </> : isPlainNote ? null : <div className="mt-[6pt]">
-              <div className="flex items-end">
+              <div className="flex items-baseline">
                 <label htmlFor="department" className={headLabel}>ส่วนราชการ</label>
                 <MemoField id="department" name="department" value={formData.department} onChange={handleInputChange} className={dotted} placeholder="หน่วย (หน่วยเจ้าของเรื่อง โทร. ...)" />
               </div>
@@ -429,7 +440,7 @@ const ThaiMemoForm = ({ org }: { org?: OrgFormProps }) => {
                   </div>
                 </div>}
 
-              <div className="flex items-end">
+              <div className="flex items-baseline">
                 <label htmlFor="subject" className={headLabel}>เรื่อง</label>
                 <MemoField id="subject" name="subject" value={formData.subject} onChange={handleInputChange} className={dotted} placeholder="กรอกข้อมูล" />
               </div>

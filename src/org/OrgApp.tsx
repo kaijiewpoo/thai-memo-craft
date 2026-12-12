@@ -15,22 +15,25 @@ import UsersPage from "@/org/UsersPage";
 
 const NavBar = ({ user }: { user: OrgUser }) => {
   const { pathname } = useLocation();
-  const link = (to: string, label: string) => <Link to={to} className={cn("rounded px-3 py-1 hover:bg-white/15", pathname === to && "bg-white/20")}>{label}</Link>;
-  return <header className="flex flex-wrap items-center gap-2 bg-[#4b2a85] px-4 py-2 text-[15pt] text-white">
-      <span className="mr-4 font-bold">ระบบงานสารบรรณ กองการศึกษา</span>
-      {link("/", "หนังสือออก")}
-      {link("/incoming", "หนังสือเข้า")}
-      {link("/register", "ทะเบียนกลาง")}
-      {link("/reports", "งานค้าง")}
-      {user.role === "admin" && link("/users", "ผู้ใช้")}
-      <span className="ml-auto text-[13pt]">{displayName(user)} · {ROLE_LABELS[user.role] ?? user.role}</span>
+  const link = (to: string, label: string) => <Link to={to} className={cn("shrink-0 rounded px-3 py-1 hover:bg-white/15", pathname === to && "bg-white/20")}>{label}</Link>;
+  // จอกว้าง: แถวเดียว / จอแคบ: ชื่อระบบกับผู้ใช้อยู่บน เมนูเป็นแถวล่าง เลื่อนซ้ายขวาได้
+  return <header className="sticky top-0 z-40 flex flex-wrap items-center gap-x-2 gap-y-1 bg-[#4b2a85] px-4 py-2 text-[15pt] text-white print:hidden">
+      <span className="mr-2 hidden font-bold sm:inline">ระบบงานสารบรรณ กองการศึกษา</span>
+      <nav className="order-last -mx-1 flex w-full gap-1 overflow-x-auto whitespace-nowrap md:order-none md:mx-0 md:w-auto">
+        {link("/", "หนังสือออก")}
+        {link("/incoming", "หนังสือเข้า")}
+        {link("/register", "ทะเบียนกลาง")}
+        {link("/reports", "งานค้าง")}
+        {user.role === "admin" && link("/users", "ผู้ใช้")}
+      </nav>
+      <span className="ml-auto min-w-0 truncate text-[13pt]">{displayName(user)} · {ROLE_LABELS[user.role] ?? user.role}</span>
       <Button size="sm" variant="secondary" onClick={() => pb.authStore.clear()}>ออกจากระบบ</Button>
     </header>;
 };
 
 const Shell = ({ user, children }: { user: OrgUser; children: React.ReactNode }) => <div className="min-h-screen bg-gray-100 font-sarabun text-[15pt]">
     <NavBar user={user} />
-    <main className="mx-auto max-w-6xl p-4">{children}</main>
+    <main className="mx-auto max-w-6xl p-3 sm:p-4">{children}</main>
   </div>;
 
 /** แบบองค์กร: ต้องล็อกอิน ข้อมูลอยู่ที่ PocketBase ของหน่วย */

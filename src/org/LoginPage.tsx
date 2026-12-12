@@ -20,7 +20,7 @@ const LoginPage = () => {
       setBusy(false);
     }
   };
-  return <div className="flex min-h-screen items-center justify-center bg-gray-100 font-sarabun text-[16pt]">
+  return <div className="flex min-h-screen items-center justify-center bg-gray-100 p-4 font-sarabun text-[16pt]">
       <form onSubmit={submit} className="w-[26rem] rounded-lg bg-white p-6 shadow-lg">
         <img src={`${import.meta.env.BASE_URL}garuda.png`} alt="ตราครุฑ" className="mx-auto h-20" />
         <h1 className="mt-2 text-center text-[22pt] font-bold">ระบบงานสารบรรณ กองการศึกษา</h1>

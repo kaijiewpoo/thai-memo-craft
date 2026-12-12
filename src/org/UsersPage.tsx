@@ -104,7 +104,7 @@ const UsersPage = ({ user }: { user: OrgUser }) => {
         const members = users.filter(u => u.department === d.id);
         return <section key={d.id} className="mb-3 rounded bg-white p-3 shadow">
             <h2 className="font-bold">{d.name} <span className="font-normal text-gray-500">({members.length})</span></h2>
-            {members.length > 0 && <table className="w-full text-[14pt]">
+            {members.length > 0 && <table className="data-table w-full text-[14pt]">
                 <tbody>
                   {members.map(u => <tr key={u.id} data-user={u.email} className="border-t">
                       <td className="w-1/4 py-1">{displayName(u)}</td>

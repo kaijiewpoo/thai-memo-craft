@@ -61,18 +61,18 @@ const DocumentsDialog = ({ open, onOpenChange, docs, currentId, onOpenDoc, onCop
   };
 
   return <Dialog open={open} onOpenChange={onOpenChange}>
-    <DialogContent className="max-w-2xl font-sarabun text-[15pt]">
+    <DialogContent className="max-w-2xl font-sarabun text-[17pt]">
       <DialogHeader>
-        <DialogTitle className="text-[20pt]">เอกสารของฉัน</DialogTitle>
-        <DialogDescription className="text-[13pt]">เก็บไว้ในเบราว์เซอร์เครื่องนี้เท่านั้น ถ้าล้างข้อมูลเบราว์เซอร์ เอกสารจะหาย เอกสารที่มีชั้นความลับจะไม่ถูกเก็บ</DialogDescription>
+        <DialogTitle className="text-[22pt]">เอกสารของฉัน</DialogTitle>
+        <DialogDescription className="text-[15pt]">เก็บไว้ในเบราว์เซอร์เครื่องนี้เท่านั้น ถ้าล้างข้อมูลเบราว์เซอร์ เอกสารจะหาย เอกสารที่มีชั้นความลับจะไม่ถูกเก็บ</DialogDescription>
       </DialogHeader>
-      {docs.length > 0 && <input type="search" aria-label="ค้นหาเอกสาร" value={query} onChange={e => setQuery(e.target.value)} placeholder="ค้นหา ชื่อเรื่อง เลขที่ ผู้รับ หรือข้อความ" className="w-full rounded border px-3 py-1 text-[14pt] outline-none focus:border-blue-500" />}
+      {docs.length > 0 && <input type="search" aria-label="ค้นหาเอกสาร" value={query} onChange={e => setQuery(e.target.value)} placeholder="ค้นหา ชื่อเรื่อง เลขที่ ผู้รับ หรือข้อความ" className="w-full rounded border px-3 py-1 text-[16pt] outline-none focus:border-blue-500" />}
       {docs.length > 0 && shown.length === 0 && <p className="py-4 text-center text-gray-500">ไม่พบเอกสารที่ตรงกับ "{query}"</p>}
       {docs.length === 0 ? <p className="py-6 text-center text-gray-500">ยังไม่มีเอกสารที่เก็บไว้ กด "บันทึกเก็บ" เพื่อเก็บเอกสารที่กำลังทำ</p> : <ul className="max-h-[60vh] divide-y overflow-y-auto">
           {shown.map(doc => <li key={doc.id} data-doc-id={doc.id} className={cn("flex items-center gap-3 py-2", doc.id === currentId && "bg-blue-50")}>
               <div className="min-w-0 flex-1">
                 <p className="truncate font-bold">{doc.memo.subject || doc.memo.orderIssuer || "(ไม่มีชื่อเรื่อง)"}</p>
-                <p className="truncate text-[12pt] text-gray-600">
+                <p className="truncate text-[14pt] text-gray-600">
                   {docTypeLabel(doc.memo)}
                   {doc.memo.referenceNumber && ` · ที่ ${doc.memo.referenceNumber}`}
                   {` · บันทึกเมื่อ ${savedAt(doc.updatedAt)}`}
@@ -84,7 +84,7 @@ const DocumentsDialog = ({ open, onOpenChange, docs, currentId, onOpenDoc, onCop
               <Button size="sm" variant="ghost" className="text-red-600" onClick={() => onDeleteDoc(doc)}>ลบ</Button>
             </li>)}
         </ul>}
-      <div className="flex flex-wrap items-center gap-2 border-t pt-3 text-[13pt]">
+      <div className="flex flex-wrap items-center gap-2 border-t pt-3 text-[15pt]">
         <span className="mr-auto text-gray-600">กันข้อมูลหาย หรือย้ายไปเครื่องอื่น (รวมทะเบียนรับ-ส่งด้วย)</span>
         <Button size="sm" variant="outline" onClick={download}>สำรองข้อมูลเป็นไฟล์</Button>
         <Button size="sm" variant="outline" onClick={() => fileRef.current?.click()}>นำเข้าจากไฟล์สำรอง</Button>

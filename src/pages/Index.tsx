@@ -148,12 +148,13 @@ const ThaiMemoForm = ({ org }: { org?: OrgFormProps }) => {
   const [entries, setEntries] = useState(listEntries);
   const [registerOpen, setRegisterOpen] = useState(false);
   const [envelopeOpen, setEnvelopeOpen] = useState(false);
-  // จอแคบกว่ากระดาษ A4 (เช่น มือถือ): ย่อกระดาษบนจอให้พอดีความกว้าง ตอนพิมพ์ใช้ขนาดจริงเสมอ
+  // ปรับขนาดกระดาษบนจอให้พอดีความกว้าง: จอแคบ (มือถือ) ย่อลง จอกว้างขยายได้ถึง 1.3 เท่า ตอนพิมพ์ใช้ขนาดจริงเสมอ
   const [paperZoom, setPaperZoom] = useState(1);
   useEffect(() => {
     const fit = () => {
       const w = document.documentElement.clientWidth;
-      setPaperZoom(Math.min(1, (w - (w < 640 ? 32 : 64)) / 794));
+      const room = w >= 1180 ? w - 376 : w - (w < 640 ? 32 : 64); // จอกว้าง: หักแถบเครื่องมือด้านข้าง
+      setPaperZoom(Math.min(1.3, room / 794));
     };
     fit();
     window.addEventListener("resize", fit);
@@ -304,7 +305,7 @@ const ThaiMemoForm = ({ org }: { org?: OrgFormProps }) => {
         <Calendar mode="single" selected={formData.date} onSelect={handleDateChange} initialFocus locale={th} formatters={{
         formatCaption: month => `${th.localize?.month(month.getMonth() as 0)} ${buddhistYear(month)}`
       }} />
-        <label className="flex cursor-pointer items-center gap-2 border-t px-3 py-2 text-[13pt]">
+        <label className="flex cursor-pointer items-center gap-2 border-t px-3 py-2 text-[15pt]">
           <input type="checkbox" name="leaveDayBlankPicker" checked={leaveDayBlank} onChange={e => setFormData(prev => ({ ...prev, leaveDayBlank: e.target.checked ? "1" : "" }))} />
           เว้นเลขวันไว้เขียนด้วยปากกา
         </label>
@@ -318,7 +319,7 @@ const ThaiMemoForm = ({ org }: { org?: OrgFormProps }) => {
       <MemoField indent numbered name="reason" aria-label="ข้อความผนวก" value={formData.reason} onChange={handleInputChange} className="mt-[6pt]" placeholder={"๑.  ข้อความ...\n(กด Enter ท้ายบรรทัดเพื่อขึ้นข้อถัดไป)"} />
       {/* การรับรองความถูกต้อง พิมพ์ไว้ด้านขวาของหนังสือ */}
       <div className="ml-auto mt-[1.35em] w-1/2 break-inside-avoid text-center">
-        <select name="appendixCertify" aria-label="คำรับรองผนวก" value={formData.appendixCertify} onChange={handleInputChange} className="mb-1 cursor-pointer rounded border border-gray-300 bg-white text-[13pt] print:hidden">
+        <select name="appendixCertify" aria-label="คำรับรองผนวก" value={formData.appendixCertify} onChange={handleInputChange} className="mb-1 cursor-pointer rounded border border-gray-300 bg-white text-[15pt] print:hidden">
           <option value="">ตรวจถูกต้อง (ทั่วไป ข้าราชการชั้นสัญญาบัตร)</option>
           <option value="important">ขอรับรองว่าถูกต้อง (เรื่องสำคัญ หัวหน้าส่วนราชการ)</option>
         </select>
@@ -341,7 +342,7 @@ const ThaiMemoForm = ({ org }: { org?: OrgFormProps }) => {
       <div className="max-w-full overflow-x-auto pb-2 print:max-w-none print:overflow-visible print:pb-0">
       {/* กระดาษ A4: ขอบบน 1.5 ซ้าย 3 ขวา 2 ล่าง 2 ซม. (ตอนพิมพ์ใช้ขอบจาก @page) */}
       <fieldset disabled={org?.readOnly} className="contents">
-      <div data-paper style={paperZoom < 1 ? { zoom: paperZoom } : undefined} className="relative mx-auto w-[21cm] min-h-[29.7cm] bg-white pt-[1.5cm] pr-[2cm] pb-[2cm] pl-[3cm] shadow-2xl print:w-auto print:min-h-0 print:p-0 print:shadow-none">
+      <div data-paper style={paperZoom !== 1 ? { zoom: paperZoom } : undefined} className="relative mx-auto w-[21cm] min-h-[29.7cm] bg-white pt-[1.5cm] pr-[2cm] pb-[2cm] pl-[3cm] shadow-2xl print:w-auto print:min-h-0 print:p-0 print:shadow-none">
 
         {/* ชั้นความลับ: ตัวแดงหนา 32 pt กึ่งกลางบนและล่าง บนจอแสดงในแผ่น ตอนพิมพ์อยู่ที่ขอบกระดาษทุกหน้า */}
         {formData.classification && <>
@@ -488,7 +489,7 @@ const ThaiMemoForm = ({ org }: { org?: OrgFormProps }) => {
               <div className="mt-[1.35em] flex items-baseline gap-2 pl-[5.25cm] print:hidden">
                 <span className="shrink-0">{dateWord} ณ วันที่</span>
                 <div className="w-[5cm]">{datePicker}</div>
-                <label className="flex shrink-0 cursor-pointer items-center gap-1 text-[12pt] text-gray-600">
+                <label className="flex shrink-0 cursor-pointer items-center gap-1 text-[14pt] text-gray-600">
                   <input type="checkbox" checked={formData.leaveDayBlank === "1"} onChange={e => setFormData(prev => ({ ...prev, leaveDayBlank: e.target.checked ? "1" : "" }))} />
                   เว้นเลขวันไว้เขียนเอง
                 </label>
@@ -516,7 +517,7 @@ const ThaiMemoForm = ({ org }: { org?: OrgFormProps }) => {
 
           {/* เว้น 4 บรรทัดจากภาคสรุป (หรือ 3 บรรทัดจากคำลงท้าย) ถึงบรรทัดลายมือชื่อ โดยยศอยู่บรรทัดลายมือชื่อ */}
           {/* หนังสือรับรองเรื่องสำคัญ: รูปถ่าย ๔×๖ ซม. มุมล่างซ้าย ผู้ได้รับการรับรองลงลายมือชื่อใต้รูป */}
-          {isCertificate && <label className="mt-[1.35em] flex w-fit cursor-pointer items-center gap-2 text-[12pt] text-gray-600 print:hidden">
+          {isCertificate && <label className="mt-[1.35em] flex w-fit cursor-pointer items-center gap-2 text-[14pt] text-gray-600 print:hidden">
               <input type="checkbox" checked={formData.hasPhoto === "1"} onChange={e => setFormData(prev => ({ ...prev, hasPhoto: e.target.checked ? "1" : "" }))} />
               มีรูปถ่ายผู้ได้รับการรับรอง (เรื่องสำคัญ)
             </label>}
@@ -532,7 +533,7 @@ const ThaiMemoForm = ({ org }: { org?: OrgFormProps }) => {
             </div>}
 
           {!isSeal && !unitSigned && <div className={cn("ml-auto w-1/2 break-inside-avoid text-center", isExternal ? "mt-[1.6em]" : isDecree || isCertificate ? "mt-[1.35em]" : "mt-[2.7em]")}>
-            {!isMinutes && <select name="signMode" aria-label="รูปแบบการลงชื่อ" value={formData.signMode} onChange={handleInputChange} className="mb-1 max-w-full cursor-pointer rounded border border-gray-300 bg-white text-[13pt] print:hidden">
+            {!isMinutes && <select name="signMode" aria-label="รูปแบบการลงชื่อ" value={formData.signMode} onChange={handleInputChange} className="mb-1 max-w-full cursor-pointer rounded border border-gray-300 bg-white text-[15pt] print:hidden">
               {SIGN_MODES.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
             </select>}
             {isOrder && <div className="flex items-baseline justify-center">
@@ -570,7 +571,7 @@ const ThaiMemoForm = ({ org }: { org?: OrgFormProps }) => {
           {(bigGaruda || isNews) && <MemoField name="contact" aria-label="ส่วนราชการเจ้าของเรื่องและการติดต่อ" value={formData.contact} onChange={handleInputChange} className="mt-[1.35em] w-1/2 break-inside-avoid" placeholder={contactPlaceholder[formData.docType] ?? "ส่วนราชการเจ้าของเรื่อง"} />}
           {isDuplicate && <div className={cn("ml-auto mt-[1.35em] w-fit break-inside-avoid", reviewOnBack && "print:hidden")}>
               {/* บนจอ: กรอกคำกำกับของผู้ร่าง ผู้พิมพ์/ทาน และผู้ตรวจ */}
-              <div className="w-[9cm] rounded border border-dashed border-gray-400 p-2 text-[13pt] print:hidden">
+              <div className="w-[9cm] rounded border border-dashed border-gray-400 p-2 text-[15pt] print:hidden">
                 <p className="text-gray-600">ผู้ลงชื่อกำกับสำเนาคู่ฉบับ (ยศ ชื่อ สกุล)</p>
                 <label className="flex gap-2"><span className="w-20 shrink-0">ที่ลงชื่อ</span>
                   <select name="reviewSide" aria-label="ที่ลงชื่อกำกับ" value={formData.reviewSide} onChange={handleInputChange} className="flex-1 cursor-pointer rounded border bg-transparent outline-none">
@@ -578,7 +579,7 @@ const ThaiMemoForm = ({ org }: { org?: OrgFormProps }) => {
                     <option value="back">ด้านหลัง มุมล่างซ้าย (ที่ด้านหน้าไม่พอ)</option>
                   </select>
                 </label>
-                {reviewOnBack && <p className="text-[11pt] leading-tight text-gray-600">ตอนพิมพ์จะได้หน้าด้านหลังเพิ่มต่อท้าย ให้พิมพ์สองหน้า หรือพิมพ์หน้านั้นแยกโดยกลับกระดาษแผ่นสุดท้าย ถ้าหนังสือมีจำนวนหน้าเป็นเลขคู่ พิมพ์สองหน้าจะขึ้นแผ่นใหม่</p>}
+                {reviewOnBack && <p className="text-[13pt] leading-tight text-gray-600">ตอนพิมพ์จะได้หน้าด้านหลังเพิ่มต่อท้าย ให้พิมพ์สองหน้า หรือพิมพ์หน้านั้นแยกโดยกลับกระดาษแผ่นสุดท้าย ถ้าหนังสือมีจำนวนหน้าเป็นเลขคู่ พิมพ์สองหน้าจะขึ้นแผ่นใหม่</p>}
                 <div className="flex gap-2"><span className="w-20 shrink-0">ร่าง</span><MemoField name="drafterTitle" aria-label="ผู้ร่าง" value={formData.drafterTitle} onChange={handleInputChange} className="flex-1" placeholder="พ.ต.สมชาย ใจดี" /></div>
                 <div className="flex gap-2"><span className="w-20 shrink-0">พิมพ์/ทาน</span><MemoField name="typistTitle" aria-label="ผู้พิมพ์/ทาน" value={formData.typistTitle} onChange={handleInputChange} className="flex-1" placeholder="จ.ส.ต.สมศักดิ์ รักงาน" /></div>
                 <div className="flex gap-2"><span className="w-20 shrink-0">ตรวจ</span><MemoField name="checkers" aria-label="ผู้ตรวจ" value={formData.checkers} onChange={handleInputChange} className="flex-1" placeholder={"บรรทัดละคน ตามลำดับชั้น\n(ชื่อเดียวกับผู้ร่าง จะรวมเป็น ร่าง/ตรวจ)"} /></div>
@@ -614,14 +615,14 @@ const ThaiMemoForm = ({ org }: { org?: OrgFormProps }) => {
       </div>
 
       {/* ปุ่มเมนู UI (ไม่แสดงตอนพิมพ์) */}
-      <div data-toolbar className="order-first flex w-full max-w-[21cm] flex-wrap items-center justify-center gap-2 print:hidden min-[1180px]:sticky min-[1180px]:top-4 min-[1180px]:order-none min-[1180px]:max-h-[calc(100vh-2rem)] min-[1180px]:w-64 min-[1180px]:shrink-0 min-[1180px]:flex-col min-[1180px]:flex-nowrap min-[1180px]:items-stretch min-[1180px]:gap-3 min-[1180px]:overflow-y-auto min-[1180px]:p-1">
+      <div data-toolbar className="order-first flex text-[19pt] w-full max-w-[21cm] flex-wrap items-center justify-center gap-2 print:hidden min-[1180px]:sticky min-[1180px]:top-4 min-[1180px]:order-none min-[1180px]:max-h-[calc(100vh-2rem)] min-[1180px]:w-72 min-[1180px]:shrink-0 min-[1180px]:flex-col min-[1180px]:flex-nowrap min-[1180px]:items-stretch min-[1180px]:gap-3 min-[1180px]:overflow-y-auto min-[1180px]:p-1">
         {org?.panel}
         <fieldset disabled={org?.readOnly} className="contents">
         {!org && <select name="classification" aria-label="ชั้นความลับ" value={formData.classification} onChange={handleInputChange} className={cn("cursor-pointer rounded-md px-3 py-1 shadow", formData.classification ? "bg-red-600 text-white" : "bg-white")}>
           <option value="">ไม่มีชั้นความลับ</option>
           {CLASSIFICATIONS.map(c => <option key={c} value={c}>{c}</option>)}
         </select>}
-        {formData.classification && <p className="w-56 rounded-md bg-red-50 px-3 py-1 text-[11pt] leading-snug text-red-800 shadow">เอกสารลับจะไม่ถูกบันทึกไว้ในเครื่อง ปิดหรือรีเฟรชหน้าแล้วข้อมูลจะหาย</p>}
+        {formData.classification && <p className="w-56 rounded-md bg-red-50 px-3 py-1 text-[13pt] leading-snug text-red-800 shadow">เอกสารลับจะไม่ถูกบันทึกไว้ในเครื่อง ปิดหรือรีเฟรชหน้าแล้วข้อมูลจะหาย</p>}
         <select name="docType" aria-label="แบบเอกสาร" value={formData.docType} onChange={handleInputChange} className="cursor-pointer rounded-md bg-white px-3 py-1 shadow">
           {DOC_TYPES.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
         </select>

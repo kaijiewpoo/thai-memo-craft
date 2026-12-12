@@ -97,9 +97,9 @@
     @apply border-border;
   }
 
-  /* ฟอนต์ TH Sarabun ตัวเล็กกว่าฟอนต์ทั่วไป ขนาดพื้นฐานจึงใช้ 15pt; ปุ่ม ช่องกรอก และหน้าต่างย่อยใช้ขนาดตามข้อความรอบข้าง (1em) */
+  /* ฟอนต์ TH Sarabun ตัวเล็กกว่าฟอนต์ทั่วไป ขนาดพื้นฐานจึงใช้ 16pt; ปุ่ม ช่องกรอก และหน้าต่างย่อยใช้ขนาดตามข้อความรอบข้าง (1em) */
   body {
-    @apply bg-background font-sarabun text-[15pt] text-foreground;
+    @apply bg-background font-sarabun text-[16pt] text-foreground;
   }
 }
 

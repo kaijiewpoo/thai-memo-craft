@@ -43,7 +43,7 @@ const MemoList = ({ label, items, thaiDigits, onItemChange, onItemsChange }: Mem
             </div>
           );
         })}
-        <button type="button" className="text-[13pt] text-blue-600 hover:underline print:hidden" onClick={() => onItemsChange([...items, ""])}>
+        <button type="button" className="text-[15pt] text-blue-600 hover:underline print:hidden" onClick={() => onItemsChange([...items, ""])}>
           + เพิ่ม{label}
         </button>
       </div>

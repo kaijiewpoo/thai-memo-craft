@@ -52,7 +52,7 @@ const ReportsPage = ({ user }: { user: OrgUser }) => {
 
       <section data-report-summary className="rounded bg-white p-4 shadow">
         <h2 className="mb-2 text-[18pt] font-bold">สรุปตามแผนก</h2>
-        {summary.length === 0 ? <p className="text-gray-500">ไม่มีงานค้าง</p> : <table className="w-full text-[14pt]">
+        {summary.length === 0 ? <p className="text-gray-500">ไม่มีงานค้าง</p> : <table className="data-table w-full text-[14pt]">
             <thead className="bg-gray-50 text-left"><tr><th className="px-2">แผนก</th><th className="px-2 text-center">หนังสือออกค้าง</th><th className="px-2 text-center">หนังสือเข้ายังไม่รายงานผล</th><th className="px-2 text-center">เลยกำหนด</th></tr></thead>
             <tbody>{summary.map(s => <tr key={s.d.id} data-summary={s.d.id} className="border-t">
                 <td className="px-2">{s.d.name}</td><td className="px-2 text-center">{th(s.out)}</td><td className="px-2 text-center">{th(s.inc)}</td>
@@ -63,7 +63,7 @@ const ReportsPage = ({ user }: { user: OrgUser }) => {
 
       <section className="rounded bg-white p-4 shadow">
         <h2 className="mb-2 text-[18pt] font-bold">หนังสือออกที่ยังไม่ออกเลข ({th(docs.length)})</h2>
-        {docs.length > 0 && <table data-report-out className="w-full text-[14pt]">
+        {docs.length > 0 && <table data-report-out className="data-table w-full text-[14pt]">
             <thead className="bg-gray-50 text-left"><tr><th className="px-2">เรื่อง</th><th className="px-2">ผู้ร่าง / แผนก</th><th className="px-2">สถานะ</th><th className="px-2 text-center">ค้างในขั้นนี้ (วัน)</th></tr></thead>
             <tbody>{docs.map(d => {
               const days = daysSince(d.updated);
@@ -79,7 +79,7 @@ const ReportsPage = ({ user }: { user: OrgUser }) => {
 
       <section className="rounded bg-white p-4 shadow">
         <h2 className="mb-2 text-[18pt] font-bold">หนังสือเข้าที่แผนกยังไม่รายงานผล ({th(asgs.length)})</h2>
-        {asgs.length > 0 && <table data-report-in className="w-full text-[14pt]">
+        {asgs.length > 0 && <table data-report-in className="data-table w-full text-[14pt]">
             <thead className="bg-gray-50 text-left"><tr><th className="px-2">รับที่</th><th className="px-2">เรื่อง</th><th className="px-2">แผนก</th><th className="px-2">สถานะ</th><th className="px-2">กำหนดเสร็จ</th></tr></thead>
             <tbody>{asgs.map(a => {
               const inc = a.expand?.incoming;

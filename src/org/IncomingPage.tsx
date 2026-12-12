@@ -145,7 +145,7 @@ const IncomingPage = ({ user }: { user: OrgUser }) => {
       {inc.status === "await_order" && user.role !== "commander" && <p className="rounded bg-blue-50 p-3 text-blue-900">เสนอผู้บังคับบัญชาแล้ว รอสั่งการ</p>}
       {assignments.length > 0 && <section className="rounded bg-white p-4 shadow">
           <h2 className="mb-2 text-[18pt] font-bold">การปฏิบัติของแผนก</h2>
-          <table className="w-full text-[14pt]">
+          <table className="data-table w-full text-[14pt]">
             <thead className="bg-gray-50 text-left"><tr><th className="px-2">แผนก</th><th className="px-2">สถานะ</th><th className="px-2">ผลการปฏิบัติ</th></tr></thead>
             <tbody>{assignments.map(a => <AssignmentRow key={a.id} a={a} user={user} onDone={load} />)}</tbody>
           </table>

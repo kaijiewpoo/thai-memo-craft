@@ -53,7 +53,7 @@ const RegisterDialog = ({ open, onOpenChange, entries, onChanged, thaiDigits }: 
             <Button size="sm" onClick={addReceive}>ลงทะเบียนรับ</Button>
           </div>}
         {rows.length === 0 ? <p className="py-6 text-center text-gray-500">{kind === "send" ? "ยังไม่มีหนังสือส่ง ออกเลขได้จากปุ่ม \"ออกเลขหนังสือส่ง\" ที่หน้าเอกสาร" : "ยังไม่มีหนังสือรับ"}</p> : <div className="max-h-[50vh] overflow-auto">
-            <table className="w-full border-collapse text-[13pt]">
+            <table className="data-table w-full border-collapse text-[13pt]">
               <thead className="sticky top-0 bg-gray-100">
                 <tr>{["เลขทะเบียน", "วันที่", "ที่", "ลงวันที่", "จาก", "ถึง", "เรื่อง", "การปฏิบัติ", "หมายเหตุ", ""].map(h => <th key={h} className="border px-1 text-left font-bold">{h}</th>)}</tr>
               </thead>

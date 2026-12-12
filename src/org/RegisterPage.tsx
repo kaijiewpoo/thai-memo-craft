@@ -79,7 +79,7 @@ const RegisterPage = ({ user }: { user: OrgUser }) => {
           <span className="text-[12pt] text-gray-500">ใช้ตอนกด "ออกเลขหนังสือ" เลขทะเบียนส่งเรียงต่อกันตลอดปีปฏิทิน</span>
         </div>}
       {!isClerk && <p className="text-[13pt] text-gray-600">{user.role === "commander" ? "แสดงทุกแผนก" : "แสดงเฉพาะหนังสือของแผนกคุณ"}</p>}
-      {entries.length === 0 ? <p className="rounded bg-white py-8 text-center text-gray-500">{kind === "send" ? "ยังไม่มีหนังสือส่งในปีนี้" : user.role === "clerk" || user.role === "commander" ? "ยังไม่มีหนังสือรับในปีนี้" : "ทะเบียนรับดูได้เฉพาะสารบรรณกลางและผู้บังคับบัญชา ดูงานของแผนกได้ที่ \"หนังสือเข้า\""}</p> : <table className="w-full rounded bg-white text-[13pt] shadow">
+      {entries.length === 0 ? <p className="rounded bg-white py-8 text-center text-gray-500">{kind === "send" ? "ยังไม่มีหนังสือส่งในปีนี้" : user.role === "clerk" || user.role === "commander" ? "ยังไม่มีหนังสือรับในปีนี้" : "ทะเบียนรับดูได้เฉพาะสารบรรณกลางและผู้บังคับบัญชา ดูงานของแผนกได้ที่ \"หนังสือเข้า\""}</p> : <table className="data-table w-full rounded bg-white text-[14pt] shadow">
           <thead className="bg-gray-50 text-left">
             <tr>{["เลขทะเบียน", "วันที่", "ที่", "ลงวันที่", "จาก", "ถึง", "เรื่อง", "การปฏิบัติ", "หมายเหตุ"].map(h => <th key={h} className="border px-1">{h}</th>)}</tr>
           </thead>

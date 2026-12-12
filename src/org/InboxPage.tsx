@@ -13,7 +13,7 @@ import TemplatesDialog from "@/org/TemplatesDialog";
 type Tab = "waiting" | "mine" | "all";
 const TABS: [Tab, string][] = [["waiting", "รอฉันดำเนินการ"], ["mine", "หนังสือที่ฉันร่าง"], ["all", "ทั้งหมดที่ฉันเห็นได้"]];
 
-export const StatusBadge = ({ status }: { status: Status }) => <span className={cn("whitespace-nowrap rounded px-2 text-[12pt]", STATUS_COLORS[status])}>{STATUS_LABELS[status] ?? status}</span>;
+export const StatusBadge = ({ status }: { status: Status }) => <span className={cn("whitespace-nowrap rounded px-2 text-[16pt]", STATUS_COLORS[status])}>{STATUS_LABELS[status] ?? status}</span>;
 
 /** กล่องงาน: งานที่รอเรา หนังสือของเรา และทั้งหมดที่สิทธิ์ให้เห็น */
 const InboxPage = ({ user }: { user: OrgUser }) => {
@@ -57,13 +57,13 @@ const InboxPage = ({ user }: { user: OrgUser }) => {
   return <div>
       <div className="mb-3 flex flex-wrap items-center gap-2">
         {TABS.map(([key, label]) => <Button key={key} variant={tab === key ? "default" : "outline"} className={cn(tab === key ? "bg-[#4b2a85] hover:bg-[#3b1f6b]" : "bg-white")} onClick={() => setTab(key)}>
-            {label}{key === "waiting" && waitingCount > 0 && <span className="ml-2 rounded-full bg-red-600 px-2 text-[12pt] text-white">{waitingCount}</span>}
+            {label}{key === "waiting" && waitingCount > 0 && <span className="ml-2 rounded-full bg-red-600 px-2 text-[16pt] text-white">{waitingCount}</span>}
           </Button>)}
-        <input type="search" aria-label="ค้นหาหนังสือ" value={query} onChange={e => setQuery(e.target.value)} placeholder="ค้นหาเรื่องหรือเลขที่" className="ml-auto rounded border px-3 py-1 text-[14pt] outline-none focus:border-blue-500" />
+        <input type="search" aria-label="ค้นหาหนังสือ" value={query} onChange={e => setQuery(e.target.value)} placeholder="ค้นหาเรื่องหรือเลขที่" className="ml-auto rounded border px-3 py-1 text-[18pt] outline-none focus:border-blue-500" />
         <Button variant="outline" className="bg-white" onClick={() => setTplOpen(true)}>ร่างจากต้นแบบ</Button>
         <Button onClick={() => createDoc()} className="bg-blue-700 hover:bg-blue-800">+ ร่างหนังสือใหม่</Button>
       </div>
-      {docs === null ? <p className="py-8 text-center text-gray-500">กำลังโหลด...</p> : docs.length === 0 ? <p className="rounded bg-white py-8 text-center text-gray-500">{tab === "waiting" ? "ไม่มีงานค้าง" : "ยังไม่มีหนังสือ"}</p> : <table className="data-table w-full overflow-hidden rounded bg-white text-[14pt] shadow">
+      {docs === null ? <p className="py-8 text-center text-gray-500">กำลังโหลด...</p> : docs.length === 0 ? <p className="rounded bg-white py-8 text-center text-gray-500">{tab === "waiting" ? "ไม่มีงานค้าง" : "ยังไม่มีหนังสือ"}</p> : <table className="data-table w-full overflow-hidden rounded bg-white text-[18pt] shadow">
           <thead className="bg-gray-50 text-left">
             <tr><th className="px-3 py-1">เรื่อง</th><th className="px-3">แบบ</th><th className="px-3">ผู้ร่าง / แผนก</th><th className="px-3">สถานะ</th><th className="px-3">ที่</th><th className="px-3">แก้ไขล่าสุด</th></tr>
           </thead>
@@ -72,11 +72,11 @@ const InboxPage = ({ user }: { user: OrgUser }) => {
               const memo = parseMemo(d.memo);
               return <tr key={d.id} data-doc={d.id} className="border-t hover:bg-blue-50">
                   <td className="px-3 py-1"><Link to={`/doc/${d.id}`} className="font-bold text-blue-800 hover:underline">{d.title || memo.subject || "(ไม่มีชื่อเรื่อง)"}</Link>{memo.urgency && <span className="ml-2 font-bold text-red-600">{memo.urgency}</span>}</td>
-                  <td className="px-3 text-[12pt]">{docTypeLabel(memo)}</td>
-                  <td className="px-3 text-[12pt]">{displayName(d.expand?.owner)}<br /><span className="text-gray-500">{d.expand?.department?.name}</span></td>
+                  <td className="px-3 text-[16pt]">{docTypeLabel(memo)}</td>
+                  <td className="px-3 text-[16pt]">{displayName(d.expand?.owner)}<br /><span className="text-gray-500">{d.expand?.department?.name}</span></td>
                   <td className="px-3"><StatusBadge status={d.status} /></td>
-                  <td className="whitespace-nowrap px-3 text-[12pt]">{d.refNo}</td>
-                  <td className="whitespace-nowrap px-3 text-[12pt]">{formatMemoDate(new Date(d.updated))}</td>
+                  <td className="whitespace-nowrap px-3 text-[16pt]">{d.refNo}</td>
+                  <td className="whitespace-nowrap px-3 text-[16pt]">{formatMemoDate(new Date(d.updated))}</td>
                 </tr>;
             })}
           </tbody>

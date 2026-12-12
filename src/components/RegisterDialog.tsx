@@ -40,7 +40,7 @@ const RegisterDialog = ({ open, onOpenChange, entries, onChanged, thaiDigits }: 
   const table = (kind: RegisterKind) => {
     const rows = entries.filter(e => e.kind === kind && e.year === shownYear).sort((a, b) => b.no - a.no);
     return <>
-        <div className="mb-2 flex items-center gap-2 text-[13pt]">
+        <div className="mb-2 flex items-center gap-2 text-[15pt]">
           <span>ปี พ.ศ.</span>
           <select aria-label="ปีทะเบียน" value={shownYear ?? ""} onChange={e => setYear(Number(e.target.value))} className="rounded border px-2">
             {years.map(y => <option key={y} value={y}>{d(String(y))}</option>)}
@@ -48,12 +48,12 @@ const RegisterDialog = ({ open, onOpenChange, entries, onChanged, thaiDigits }: 
           <span className="text-gray-600">{d(String(rows.length))} รายการ</span>
           <Button size="sm" variant="outline" className="ml-auto" disabled={!rows.length} onClick={() => download(kind, [...rows].reverse())}>ส่งออก CSV</Button>
         </div>
-        {kind === "receive" && <div className="mb-3 grid grid-cols-4 gap-1 rounded border border-dashed p-2 text-[13pt]">
+        {kind === "receive" && <div className="mb-3 grid grid-cols-4 gap-1 rounded border border-dashed p-2 text-[15pt]">
             {FIELDS.map(([key, label]) => <input key={key} aria-label={`รับ-${label}`} placeholder={label} value={draft[key] ?? ""} onChange={e => setDraft(prev => ({ ...prev, [key]: thaiDigits ? toThaiDigits(e.target.value) : e.target.value }))} className="rounded border px-2" />)}
             <Button size="sm" onClick={addReceive}>ลงทะเบียนรับ</Button>
           </div>}
         {rows.length === 0 ? <p className="py-6 text-center text-gray-500">{kind === "send" ? "ยังไม่มีหนังสือส่ง ออกเลขได้จากปุ่ม \"ออกเลขหนังสือส่ง\" ที่หน้าเอกสาร" : "ยังไม่มีหนังสือรับ"}</p> : <div className="max-h-[50vh] overflow-auto">
-            <table className="data-table w-full border-collapse text-[13pt]">
+            <table className="data-table w-full border-collapse text-[15pt]">
               <thead className="sticky top-0 bg-gray-100">
                 <tr>{["เลขทะเบียน", "วันที่", "ที่", "ลงวันที่", "จาก", "ถึง", "เรื่อง", "การปฏิบัติ", "หมายเหตุ", ""].map(h => <th key={h} className="border px-1 text-left font-bold">{h}</th>)}</tr>
               </thead>
@@ -84,10 +84,10 @@ const RegisterDialog = ({ open, onOpenChange, entries, onChanged, thaiDigits }: 
   };
 
   return <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-5xl font-sarabun text-[15pt]">
+      <DialogContent className="max-w-5xl font-sarabun text-[17pt]">
         <DialogHeader>
-          <DialogTitle className="text-[20pt]">ทะเบียนหนังสือรับ-ส่ง</DialogTitle>
-          <DialogDescription className="text-[13pt]">ทะเบียนส่วนตัว เก็บในเบราว์เซอร์เครื่องนี้ เลขทะเบียนเรียงต่อกันตลอดปีปฏิทิน หนังสือที่มีชั้นความลับต้องใช้ทะเบียนแยกตามระเบียบ จึงไม่ลงในทะเบียนนี้</DialogDescription>
+          <DialogTitle className="text-[22pt]">ทะเบียนหนังสือรับ-ส่ง</DialogTitle>
+          <DialogDescription className="text-[15pt]">ทะเบียนส่วนตัว เก็บในเบราว์เซอร์เครื่องนี้ เลขทะเบียนเรียงต่อกันตลอดปีปฏิทิน หนังสือที่มีชั้นความลับต้องใช้ทะเบียนแยกตามระเบียบ จึงไม่ลงในทะเบียนนี้</DialogDescription>
         </DialogHeader>
         <Tabs defaultValue="send">
           <TabsList>

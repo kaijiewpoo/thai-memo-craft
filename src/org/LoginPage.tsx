@@ -20,10 +20,10 @@ const LoginPage = () => {
       setBusy(false);
     }
   };
-  return <div className="flex min-h-screen items-center justify-center bg-gray-100 p-4 font-sarabun text-[16pt]">
+  return <div className="flex min-h-screen items-center justify-center bg-gray-100 p-4 font-sarabun text-[20pt]">
       <form onSubmit={submit} className="w-[26rem] rounded-lg bg-white p-6 shadow-lg">
         <img src={`${import.meta.env.BASE_URL}garuda.png`} alt="ตราครุฑ" className="mx-auto h-20" />
-        <h1 className="mt-2 text-center text-[22pt] font-bold">ระบบงานสารบรรณ กองการศึกษา</h1>
+        <h1 className="mt-2 text-center text-[26pt] font-bold">ระบบงานสารบรรณ กองการศึกษา</h1>
         <label className="mt-4 block">อีเมล
           <input type="email" autoComplete="username" required value={email} onChange={e => setEmail(e.target.value)} className="mt-1 w-full rounded border px-3 py-1 outline-none focus:border-blue-500" />
         </label>
@@ -31,8 +31,8 @@ const LoginPage = () => {
           <input type="password" autoComplete="current-password" required value={password} onChange={e => setPassword(e.target.value)} className="mt-1 w-full rounded border px-3 py-1 outline-none focus:border-blue-500" />
         </label>
         {error && <p role="alert" className="mt-3 text-red-700">{error}</p>}
-        <Button type="submit" disabled={busy} className="mt-4 w-full bg-[#4b2a85] text-[15pt] hover:bg-[#3b1f6b]">{busy ? "กำลังเข้าสู่ระบบ..." : "เข้าสู่ระบบ"}</Button>
-        <p className="mt-3 text-center text-[12pt] text-gray-500">ยังไม่มีบัญชีหรือลืมรหัสผ่าน ติดต่อผู้ดูแลระบบของหน่วย</p>
+        <Button type="submit" disabled={busy} className="mt-4 w-full bg-[#4b2a85] text-[19pt] hover:bg-[#3b1f6b]">{busy ? "กำลังเข้าสู่ระบบ..." : "เข้าสู่ระบบ"}</Button>
+        <p className="mt-3 text-center text-[16pt] text-gray-500">ยังไม่มีบัญชีหรือลืมรหัสผ่าน ติดต่อผู้ดูแลระบบของหน่วย</p>
       </form>
     </div>;
 };

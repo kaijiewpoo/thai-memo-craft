@@ -10,9 +10,9 @@ const field = "mt-1 w-full rounded border px-3 py-1 outline-none focus:border-bl
 const SetupPage = ({ info }: { info: SetupInfo }) => {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  if (!info.local) return <div className="flex min-h-screen items-center justify-center bg-gray-100 p-4 font-sarabun text-[16pt]">
+  if (!info.local) return <div className="flex min-h-screen items-center justify-center bg-gray-100 p-4 font-sarabun text-[20pt]">
       <div className="max-w-lg rounded-lg bg-white p-6 text-center shadow-lg">
-        <h1 className="text-[22pt] font-bold">ระบบยังไม่ได้ตั้งค่าครั้งแรก</h1>
+        <h1 className="text-[26pt] font-bold">ระบบยังไม่ได้ตั้งค่าครั้งแรก</h1>
         <p className="mt-3">ผู้ดูแลระบบต้องตั้งค่าที่เครื่องแม่ข่าย โดยเปิด <b>http://localhost:8090</b> ที่เครื่องนั้น</p>
       </div>
     </div>;
@@ -30,11 +30,11 @@ const SetupPage = ({ info }: { info: SetupInfo }) => {
       setBusy(false);
     }
   };
-  return <div className="flex min-h-screen items-center justify-center bg-gray-100 p-4 font-sarabun text-[16pt]">
+  return <div className="flex min-h-screen items-center justify-center bg-gray-100 p-4 font-sarabun text-[20pt]">
       <form onSubmit={submit} className="w-[40rem] rounded-lg bg-white p-6 shadow-lg">
         <img src={`${import.meta.env.BASE_URL}garuda.png`} alt="ตราครุฑ" className="mx-auto h-20" />
-        <h1 className="mt-2 text-center text-[22pt] font-bold">ตั้งค่าระบบครั้งแรก</h1>
-        <p className="text-center text-[13pt] text-gray-600">สร้างบัญชีผู้ดูแลระบบคนแรก จากนั้นเพิ่มผู้ใช้คนอื่นได้ที่เมนู "ผู้ใช้"</p>
+        <h1 className="mt-2 text-center text-[26pt] font-bold">ตั้งค่าระบบครั้งแรก</h1>
+        <p className="text-center text-[17pt] text-gray-600">สร้างบัญชีผู้ดูแลระบบคนแรก จากนั้นเพิ่มผู้ใช้คนอื่นได้ที่เมนู "ผู้ใช้"</p>
         <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2">
           <label className="col-span-2">ชื่อหน่วย<input name="unitName" aria-label="ชื่อหน่วย" defaultValue={info.unitName} className={field} /></label>
           <label className="col-span-2">รหัสหน่วยสำหรับออกเลข "ที่"<input name="unitPrefix" aria-label="รหัสหน่วย" placeholder="เช่น กห ๐๔๘๓.๑๒ (ตั้งภายหลังที่หน้าทะเบียนกลางก็ได้)" className={field} /></label>
@@ -50,9 +50,9 @@ const SetupPage = ({ info }: { info: SetupInfo }) => {
           <label>รหัสผ่าน (อย่างน้อย ๘ ตัว)<input name="password" type="password" autoComplete="new-password" aria-label="รหัสผ่าน" required minLength={8} className={field} /></label>
           <label>ยืนยันรหัสผ่าน<input name="password2" type="password" autoComplete="new-password" aria-label="ยืนยันรหัสผ่าน" required minLength={8} className={field} /></label>
         </div>
-        <p className="mt-3 text-[12pt] text-gray-600">อีเมลและรหัสผ่านนี้ใช้เข้าหน้าผู้ดูแลฐานข้อมูล (http://localhost:8090/_/) ได้ด้วย</p>
+        <p className="mt-3 text-[16pt] text-gray-600">อีเมลและรหัสผ่านนี้ใช้เข้าหน้าผู้ดูแลฐานข้อมูล (http://localhost:8090/_/) ได้ด้วย</p>
         {error && <p role="alert" className="mt-3 text-red-700">{error}</p>}
-        <Button type="submit" disabled={busy} className="mt-4 w-full bg-[#4b2a85] text-[15pt] hover:bg-[#3b1f6b]">{busy ? "กำลังตั้งค่า..." : "เริ่มใช้งาน"}</Button>
+        <Button type="submit" disabled={busy} className="mt-4 w-full bg-[#4b2a85] text-[19pt] hover:bg-[#3b1f6b]">{busy ? "กำลังตั้งค่า..." : "เริ่มใช้งาน"}</Button>
       </form>
     </div>;
 };

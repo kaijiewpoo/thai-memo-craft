@@ -38,8 +38,8 @@ const UserDialog = ({ edit, depts, onClose, onDone }: { edit: OrgUser | "new" | 
     }
   };
   return <Dialog open={!!edit} onOpenChange={o => !o && onClose()}>
-      <DialogContent className="max-w-xl font-sarabun text-[15pt]">
-        <DialogHeader><DialogTitle className="text-[20pt]">{isNew ? "เพิ่มผู้ใช้" : `แก้ไข ${displayName(u)}`}</DialogTitle></DialogHeader>
+      <DialogContent className="max-w-xl font-sarabun text-[19pt]">
+        <DialogHeader><DialogTitle className="text-[24pt]">{isNew ? "เพิ่มผู้ใช้" : `แก้ไข ${displayName(u)}`}</DialogTitle></DialogHeader>
         <form key={u?.id ?? "new"} onSubmit={submit} className="grid grid-cols-2 gap-x-4 gap-y-2">
           <label className="col-span-2">อีเมล (ใช้ล็อกอิน)<input name="email" type="email" aria-label="อีเมลผู้ใช้" required={isNew} disabled={!isNew} defaultValue={u?.email} className={field} /></label>
           <label>ยศ<input name="rank" aria-label="ยศ" defaultValue={u?.rank} className={field} placeholder="เช่น ร.ท." /></label>
@@ -97,20 +97,20 @@ const UsersPage = ({ user }: { user: OrgUser }) => {
   };
   return <div>
       <div className="mb-3 flex items-center gap-2">
-        <h1 className="text-[20pt] font-bold">ผู้ใช้ ({users.length})</h1>
+        <h1 className="text-[24pt] font-bold">ผู้ใช้ ({users.length})</h1>
         <Button onClick={() => setEdit("new")} className="ml-auto bg-blue-700 hover:bg-blue-800">+ เพิ่มผู้ใช้</Button>
       </div>
       {depts.map(d => {
         const members = users.filter(u => u.department === d.id);
         return <section key={d.id} className="mb-3 rounded bg-white p-3 shadow">
             <h2 className="font-bold">{d.name} <span className="font-normal text-gray-500">({members.length})</span></h2>
-            {members.length > 0 && <table className="data-table w-full text-[14pt]">
+            {members.length > 0 && <table className="data-table w-full text-[18pt]">
                 <tbody>
                   {members.map(u => <tr key={u.id} data-user={u.email} className="border-t">
                       <td className="w-1/4 py-1">{displayName(u)}</td>
                       <td className="w-1/4">{u.position}</td>
                       <td>{ROLE_LABELS[u.role] ?? u.role}</td>
-                      <td className="text-[12pt] text-gray-500">{u.email}</td>
+                      <td className="text-[16pt] text-gray-500">{u.email}</td>
                       <td className="whitespace-nowrap text-right">
                         <Button size="sm" variant="outline" onClick={() => setEdit(u)}>แก้ไข</Button>
                         <Button size="sm" variant="ghost" className="text-red-600" onClick={() => remove(u)}>ลบ</Button>

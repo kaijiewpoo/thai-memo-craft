@@ -116,20 +116,20 @@ const DocPage = ({ user }: { user: OrgUser }) => {
     }
   };
 
-  if (!doc) return <p className="p-8 text-center font-sarabun text-[16pt] text-gray-500">กำลังโหลด...</p>;
+  if (!doc) return <p className="p-8 text-center font-sarabun text-[20pt] text-gray-500">กำลังโหลด...</p>;
   const actions = availableActions(user, doc);
   const history = doc.history ?? [];
   const lastReturn = [...history].reverse().find(h => h.action === "return");
 
-  const panel = <div data-org-panel className="w-full space-y-2 min-[1180px]:w-auto rounded-md bg-white p-3 text-[13pt] shadow">
+  const panel = <div data-org-panel className="w-full space-y-2 min-[1180px]:w-auto rounded-md bg-white p-3 text-[19pt] shadow">
       <Link to="/" className="text-blue-800 hover:underline">← หนังสือออก</Link>
       <div><StatusBadge status={doc.status} /></div>
       <p className="leading-tight">ผู้ร่าง: {displayName(doc.expand?.owner)}<br /><span className="text-gray-500">{doc.expand?.department?.name}</span></p>
       {doc.refNo && <p>ที่ {doc.refNo}</p>}
       {doc.status === "returned" && lastReturn && <p className="rounded bg-red-50 p-1 leading-tight text-red-800">ส่งกลับโดย {lastReturn.name}: {lastReturn.note}</p>}
-      <p className="text-[12pt] text-gray-600">{editable ? saveState === "saving" ? "กำลังบันทึก..." : saveState === "error" ? "บันทึกไม่สำเร็จ" : "บันทึกอัตโนมัติแล้ว" : "อ่านอย่างเดียว"}</p>
-      {actions.includes("issue") && <fieldset data-to-depts className="rounded border p-1 text-[11pt] leading-tight">
-          <legend className="px-1 text-[12pt]">ส่งถึงแผนกภายในด้วย (ถ้ามี)</legend>
+      <p className="text-[18pt] text-gray-600">{editable ? saveState === "saving" ? "กำลังบันทึก..." : saveState === "error" ? "บันทึกไม่สำเร็จ" : "บันทึกอัตโนมัติแล้ว" : "อ่านอย่างเดียว"}</p>
+      {actions.includes("issue") && <fieldset data-to-depts className="rounded border p-1 text-[17pt] leading-tight">
+          <legend className="px-1 text-[18pt]">ส่งถึงแผนกภายในด้วย (ถ้ามี)</legend>
           {depts.filter(d => d.id !== doc.department).map(d => <label key={d.id} className="flex items-start gap-1">
               <input type="checkbox" className="mt-1" checked={toDepts.includes(d.id)} onChange={e => setToDepts(p => e.target.checked ? [...p, d.id] : p.filter(x => x !== d.id))} />
               {d.short || d.name}
@@ -139,8 +139,8 @@ const DocPage = ({ user }: { user: OrgUser }) => {
       {linkedIncoming && <Link to={`/incoming/${linkedIncoming}`} className="block text-blue-800 hover:underline">ติดตามการปฏิบัติของแผนก →</Link>}
       <Button variant="outline" className="w-full" onClick={saveTemplate}>บันทึกเป็นต้นแบบ</Button>
       {doc.status === "draft" && doc.owner === user.id && <Button variant="ghost" className="w-full text-red-600" onClick={remove}>ลบร่าง</Button>}
-      <button type="button" className="text-[12pt] text-blue-800 hover:underline" onClick={() => setShowHistory(v => !v)}>{showHistory ? "ซ่อนประวัติ" : `ประวัติ (${history.length})`}</button>
-      {showHistory && <ol className="max-h-48 space-y-1 overflow-y-auto text-[11pt] leading-tight">
+      <button type="button" className="text-[16pt] text-blue-800 hover:underline" onClick={() => setShowHistory(v => !v)}>{showHistory ? "ซ่อนประวัติ" : `ประวัติ (${history.length})`}</button>
+      {showHistory && <ol className="max-h-48 space-y-1 overflow-y-auto text-[15pt] leading-tight">
           {history.map((h, i) => <li key={i}><b>{ACTION_LABELS[h.action] ?? h.action}</b> · {h.name}<br /><span className="text-gray-500">{fmtTime(h.at)}</span>{h.note && <><br />“{h.note}”</>}</li>)}
         </ol>}
     </div>;

@@ -72,14 +72,14 @@ const RegisterPage = ({ user }: { user: OrgUser }) => {
         <span className="text-gray-600">{toThaiDigits(String(entries.length))} รายการ</span>
         <Button size="sm" variant="outline" className="ml-auto" disabled={!entries.length} onClick={download}>ส่งออก CSV</Button>
       </div>
-      {isClerk && <div className="flex flex-wrap items-center gap-2 rounded bg-white p-3 text-[14pt] shadow">
+      {isClerk && <div className="flex flex-wrap items-center gap-2 rounded bg-white p-3 text-[18pt] shadow">
           <span>รหัสหน่วยสำหรับออกเลข "ที่"</span>
           <input aria-label="รหัสหน่วย" value={prefix} onChange={e => setPrefix(e.target.value)} placeholder="เช่น กห ๐๔๒๑" className="w-48 rounded border px-2" />
           <Button size="sm" onClick={savePrefix}>บันทึก</Button>
-          <span className="text-[12pt] text-gray-500">ใช้ตอนกด "ออกเลขหนังสือ" เลขทะเบียนส่งเรียงต่อกันตลอดปีปฏิทิน</span>
+          <span className="text-[16pt] text-gray-500">ใช้ตอนกด "ออกเลขหนังสือ" เลขทะเบียนส่งเรียงต่อกันตลอดปีปฏิทิน</span>
         </div>}
-      {!isClerk && <p className="text-[13pt] text-gray-600">{user.role === "commander" ? "แสดงทุกแผนก" : "แสดงเฉพาะหนังสือของแผนกคุณ"}</p>}
-      {entries.length === 0 ? <p className="rounded bg-white py-8 text-center text-gray-500">{kind === "send" ? "ยังไม่มีหนังสือส่งในปีนี้" : user.role === "clerk" || user.role === "commander" ? "ยังไม่มีหนังสือรับในปีนี้" : "ทะเบียนรับดูได้เฉพาะสารบรรณกลางและผู้บังคับบัญชา ดูงานของแผนกได้ที่ \"หนังสือเข้า\""}</p> : <table className="data-table w-full rounded bg-white text-[14pt] shadow">
+      {!isClerk && <p className="text-[17pt] text-gray-600">{user.role === "commander" ? "แสดงทุกแผนก" : "แสดงเฉพาะหนังสือของแผนกคุณ"}</p>}
+      {entries.length === 0 ? <p className="rounded bg-white py-8 text-center text-gray-500">{kind === "send" ? "ยังไม่มีหนังสือส่งในปีนี้" : user.role === "clerk" || user.role === "commander" ? "ยังไม่มีหนังสือรับในปีนี้" : "ทะเบียนรับดูได้เฉพาะสารบรรณกลางและผู้บังคับบัญชา ดูงานของแผนกได้ที่ \"หนังสือเข้า\""}</p> : <table className="data-table w-full rounded bg-white text-[18pt] shadow">
           <thead className="bg-gray-50 text-left">
             <tr>{["เลขทะเบียน", "วันที่", "ที่", "ลงวันที่", "จาก", "ถึง", "เรื่อง", "การปฏิบัติ", "หมายเหตุ"].map(h => <th key={h} className="border px-1">{h}</th>)}</tr>
           </thead>
@@ -91,7 +91,7 @@ const RegisterPage = ({ user }: { user: OrgUser }) => {
                 <td className="whitespace-nowrap border px-1">{e.docDate}</td>
                 <td className="border px-1">{e.fromText}</td>
                 <td className="border px-1">{e.toText}</td>
-                <td className="border px-1">{e.subject}<br /><span className="text-[11pt] text-gray-500">{e.expand?.department?.name}</span></td>
+                <td className="border px-1">{e.subject}<br /><span className="text-[15pt] text-gray-500">{e.expand?.department?.name}</span></td>
                 {(["action", "note"] as const).map(key => <td key={key} className="border p-0">
                     {isClerk ? <input aria-label={key === "action" ? "การปฏิบัติ" : "หมายเหตุ"} defaultValue={e[key]} onBlur={ev => saveCell(e, key, ev.target.value)} className="w-full min-w-[6em] px-1 outline-none focus:bg-blue-50" /> : <span className="px-1">{e[key]}</span>}
                   </td>)}

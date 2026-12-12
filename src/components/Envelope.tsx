@@ -84,7 +84,7 @@ export const EnvelopeDialog = ({ open, onOpenChange, memo, garudaSrc, onChange }
         <DialogContent className="max-w-5xl font-sarabun text-[15pt] print:hidden">
           <DialogHeader>
             <DialogTitle className="text-[20pt]">จ่าหน้าซอง</DialogTitle>
-            <DialogDescription className="text-[13pt]">ตามข้อ ๒๓ และอนุผนวก ๗–๘ ประกอบผนวก ข ช่องที่เว้นว่างจะใช้ข้อมูลจากตัวหนังสือ ตอนพิมพ์ให้ใส่ซองในเครื่องพิมพ์แนวนอน ขนาดกระดาษตามซอง ขอบกระดาษ "ไม่มี" และ 100%</DialogDescription>
+            <DialogDescription className="text-[15pt]">ตามข้อ ๒๓ และอนุผนวก ๗–๘ ประกอบผนวก ข ช่องที่เว้นว่างจะใช้ข้อมูลจากตัวหนังสือ ตอนพิมพ์ให้ใส่ซองในเครื่องพิมพ์แนวนอน ขนาดกระดาษตามซอง ขอบกระดาษ "ไม่มี" และ 100%</DialogDescription>
           </DialogHeader>
           <div className="grid grid-cols-2 gap-x-4 gap-y-2">
             <label>วิธีส่ง
